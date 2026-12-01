@@ -1089,6 +1089,9 @@
     var t = el("div", "tiles");
     LESSONS.forEach(function (L) { t.appendChild(tileBtn("Уровень " + L.id + ": " + L.d.t, L.topic + " · вопросов: " + L.d.q.length, function () { startTrain("Аудирование: " + L.d.t, listenSteps(L), "#listen"); })); });
     v.appendChild(t);
+    var fc = card("Где ещё слушать бесплатно"); fc.appendChild(el("p", null, "Когда пройдёте диалоги курса, слушайте живую речь: видео, подкасты и новости для учащихся."));
+    var fl = el("ul"); RES.media[2].slice(0, 4).forEach(function (x) { var li = el("li"), a = el("a", null, x[0] + " ↗"); a.href = x[1]; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a); li.appendChild(document.createTextNode(" — " + (x[3] || ""))); fl.appendChild(li); }); fc.appendChild(fl);
+    var fr = el("div", "row"); fr.appendChild(aBtn("#media", "Все бесплатные источники", "primary")); fc.appendChild(fr); v.appendChild(fc);
   }
 
   // ======================================================================
@@ -1259,6 +1262,7 @@
       v.appendChild(c); n = to + 1;
     });
   }
+  var MEDIA_TIPS = "<p><b>Как слушать с пользой</b></p><p>1. Каждый день 10–15 минут — лучше, чем час раз в неделю. 2. Сначала послушайте без текста, потом с текстом, потом ещё раз без него. 3. Берите то, где вы понимаете больше половины: слишком сложное не учит. 4. Повторяйте фразы вслух за диктором.</p>";
   var RES = {
     dicts: ["Онлайн-словари", "Где проверять значение, произношение и примеры. Все сайты бесплатные.", [
       ["Cambridge Dictionary", "https://dictionary.cambridge.org/", "Простые определения, британское и американское произношение, перевод на русский."],
@@ -1266,11 +1270,15 @@
       ["Longman Dictionary", "https://www.ldoceonline.com/", "Понятные толкования и много примеров из живой речи."],
       ["Reverso Context", "https://context.reverso.net/", "Как слово переводится в реальных предложениях."],
       ["YouGlish", "https://youglish.com/", "Как слово произносят носители: отрывки из тысяч видео."]]],
-    media: ["Видео и аудирование", "Слушайте понемногу каждый день. Начинайте с субтитров, потом без них.", [
-      ["BBC Learning English", "https://www.bbc.co.uk/learningenglish/", "Короткие видео и подкасты для учащихся: грамматика, новости, произношение."],
-      ["VOA Learning English", "https://learningenglish.voanews.com/", "Новости медленным и понятным английским, с текстом."],
-      ["British Council LearnEnglish", "https://learnenglish.britishcouncil.org/", "Аудио и видео по уровням с заданиями."],
-      ["TED", "https://www.ted.com/", "Выступления с субтитрами на английском и русском — для уровня B1 и выше."]]],
+    media: ["Видео и аудирование", "Все источники ниже бесплатные: регистрация не нужна или по желанию. Начинайте с субтитров, потом без них.", [
+      ["BBC Learning English", "https://www.bbc.co.uk/learningenglish/", "Короткие видео и подкасты для учащихся: «6 Minute English», новости, произношение. Есть тексты.", "A1+ · британский"],
+      ["ELLLO", "https://www.elllo.org/", "Тысячи коротких аудио и видео с живыми людьми из разных стран, у каждого — текст, слова и тест. Можно выбрать уровень.", "A1+ · разные акценты"],
+      ["British Council LearnEnglish", "https://learnenglish.britishcouncil.org/", "Аудио и видео по уровням с заданиями и проверкой.", "A1+ · британский"],
+      ["VOA Learning English", "https://learningenglish.voanews.com/", "Новости медленным и понятным английским, с текстом.", "A2+ · американский"],
+      ["LyricsTraining", "https://lyricstraining.com/", "Песни с пропусками в тексте: слушаете и вставляете слова. Можно выбрать сложность.", "A1+ · песни"],
+      ["TED-Ed", "https://www.youtube.com/@TEDEd", "Короткие мультфильмы о науке и истории с английскими субтитрами.", "B1+ · YouTube"],
+      ["BBC Sounds", "https://www.bbc.co.uk/sounds", "Радио и подкасты BBC: новости, истории, юмор. Для тех, кто уже понимает основное.", "B1+ · британский"],
+      ["TED", "https://www.ted.com/", "Выступления с субтитрами на английском и русском.", "B1+ · субтитры"]]],
     sites: ["Учебные сайты", "Дополнительная практика к курсу.", [
       ["British Council LearnEnglish", "https://learnenglish.britishcouncil.org/", "Грамматика и словарь по уровням, упражнения с проверкой."],
       ["Cambridge English — бесплатные материалы", "https://www.cambridgeenglish.org/learning-english/", "Игры, тесты уровня и задания экзаменационного формата."],
@@ -1279,8 +1287,9 @@
   };
   function viewRes(v, key) {
     var R = RES[key]; pageHead(v, R[0], R[1]);
+    if (key === "media") { var tip = el("div", "soon-box"); tip.innerHTML = MEDIA_TIPS; v.appendChild(tip); }
     R[2].forEach(function (x) {
-      var c = card(x[0]); c.appendChild(el("p", null, x[2]));
+      var c = card(x[0]); if (x[3]) c.appendChild(el("span", "tag", x[3])); c.appendChild(el("p", null, x[2]));
       var a = el("a", "btn small", "Открыть сайт ↗"); a.href = x[1]; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); v.appendChild(c);
     });
     v.appendChild(el("p", "notice-small", "Ссылки ведут на внешние сайты; курс с ними не связан."));
@@ -1289,7 +1298,7 @@
   function viewMaterials(v) {
     pageHead(v, "Полезные материалы", "Короткая подборка. Основная программа — на «Карте уровней».");
     var t = el("div", "tiles");
-    [["#dicts", "Онлайн-словари", "проверить слово и произношение"], ["#media", "Видео и аудирование", "BBC, VOA, TED"], ["#speech", "Разговорная речь и сленг", "в курсе"], ["#formal", "Официальный английский", "в курсе"], ["#sites", "Учебные сайты", "дополнительная практика"], ["#ielts", "Подготовка к IELTS", "в курсе"]].forEach(function (x) {
+    [["#dicts", "Онлайн-словари", "проверить слово и произношение"], ["#media", "Видео и аудирование", "бесплатно: BBC, ELLLO, VOA"], ["#speech", "Разговорная речь и сленг", "в курсе"], ["#formal", "Официальный английский", "в курсе"], ["#sites", "Учебные сайты", "дополнительная практика"], ["#ielts", "Подготовка к IELTS", "в курсе"]].forEach(function (x) {
       var b = tileBtn(x[1], x[2], function () { location.hash = x[0]; }); t.appendChild(b);
     });
     v.appendChild(t);

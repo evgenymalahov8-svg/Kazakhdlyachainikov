@@ -1099,6 +1099,9 @@
     var t = el("div", "tiles");
     LESSONS.forEach(function (L) { t.appendChild(tileBtn("Уровень " + L.id + ": " + L.d.t, L.topic + " · вопросов: " + L.d.q.length, function () { startTrain("Аудирование: " + L.d.t, listenSteps(L), "#listen"); })); });
     v.appendChild(t);
+    var fc = card("Где ещё слушать бесплатно"); fc.appendChild(el("p", null, "Когда пройдёте диалоги курса, слушайте живую речь: видео, подкасты и новости для учащихся."));
+    var fl = el("ul"); RES.media[2].slice(0, 4).forEach(function (x) { var li = el("li"), a = el("a", null, x[0] + " ↗"); a.href = x[1]; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a); li.appendChild(document.createTextNode(" — " + (x[3] || ""))); fl.appendChild(li); }); fc.appendChild(fl);
+    var fr = el("div", "row"); fr.appendChild(aBtn("#media", "Все бесплатные источники", "primary")); fc.appendChild(fr); v.appendChild(fc);
   }
 
   // ======================================================================
@@ -1269,6 +1272,7 @@
       v.appendChild(c); n = to + 1;
     });
   }
+  var MEDIA_TIPS = "<p><b>Как слушать с пользой</b></p><p>1. Каждый день 10–15 минут — лучше, чем час раз в неделю. 2. Сначала послушайте без текста, потом с текстом, потом ещё раз без него. 3. Берите то, где вы понимаете больше половины: слишком сложное не учит. 4. Повторяйте фразы вслух за диктором.</p>";
   var RES = {
     dicts: ["Онлайн-словари", "Где проверять значение, артикль, множественное число и произношение. Все сайты бесплатные.", [
       ["Duden", "https://www.duden.de/", "Главный словарь немецкого: значение, род, множественное число, правописание и произношение."],
@@ -1276,11 +1280,15 @@
       ["Multitran", "https://www.multitran.com/", "Немецко-русский словарь с отраслевыми переводами."],
       ["Reverso Context", "https://context.reverso.net/", "Как слово переводится в реальных предложениях."],
       ["Forvo", "https://forvo.com/languages/de/", "Как слово произносят носители из Германии, Австрии и Швейцарии."]]],
-    media: ["Видео и аудирование", "Слушайте понемногу каждый день. Начинайте с субтитров, потом без них.", [
-      ["Deutsche Welle: Deutsch lernen", "https://learngerman.dw.com/", "Бесплатные курсы, видео и новости медленным немецким по уровням."],
-      ["Easy German", "https://www.youtube.com/@EasyGerman", "Уличные интервью с субтитрами на немецком и английском."],
-      ["Nachrichtenleicht", "https://www.nachrichtenleicht.de/", "Новости простым немецким с аудио — для A2–B1."],
-      ["ARD Mediathek", "https://www.ardmediathek.de/", "Фильмы и сериалы немецкого телевидения — для B1 и выше."]]],
+    media: ["Видео и аудирование", "Все источники ниже бесплатные: регистрация не нужна или по желанию. Начинайте с субтитров, потом без них.", [
+      ["Deutsche Welle: Deutsch lernen", "https://learngerman.dw.com/", "Бесплатные курсы с видео (сериал «Nicos Weg» с нуля до B1) и медленные новости.", "A1+ · Германия"],
+      ["Easy German", "https://www.youtube.com/@EasyGerman", "Уличные интервью с субтитрами на немецком и английском.", "A2+ · YouTube"],
+      ["LyricsTraining", "https://lyricstraining.com/de/", "Песни с пропусками в тексте: слушаете и вставляете слова. Можно выбрать сложность.", "A1+ · песни"],
+      ["Nachrichtenleicht", "https://www.nachrichtenleicht.de/", "Новости простым немецким с аудио.", "A2–B1 · новости"],
+      ["logo! (ZDF)", "https://www.logo.de/", "Детские новости ZDF: короткие видео, всё объясняют просто и понятно.", "A2+ · Германия"],
+      ["Slow German", "https://slowgerman.com/", "Подкаст: немка медленно рассказывает о жизни в Германии, к каждому выпуску есть текст.", "B1 · подкаст"],
+      ["ARD Mediathek", "https://www.ardmediathek.de/", "Фильмы и сериалы немецкого телевидения.", "B1+ · Германия"],
+      ["ORF ON", "https://on.orf.at/", "Австрийское телевидение: новости, сериалы, передачи. Часть видео смотреть можно только из Австрии.", "B1+ · Австрия"]]],
     sites: ["Учебные сайты", "Дополнительная практика к курсу.", [
       ["Goethe-Institut: Deutsch üben", "https://www.goethe.de/de/spr/ueb.html", "Бесплатные упражнения и игры Гёте-института."],
       ["Goethe-Zertifikat", "https://www.goethe.de/de/spr/prf.html", "Формат экзаменов A1–C2 и пробные задания."],
@@ -1289,8 +1297,9 @@
   };
   function viewRes(v, key) {
     var R = RES[key]; pageHead(v, R[0], R[1]);
+    if (key === "media") { var tip = el("div", "soon-box"); tip.innerHTML = MEDIA_TIPS; v.appendChild(tip); }
     R[2].forEach(function (x) {
-      var c = card(x[0]); c.appendChild(el("p", null, x[2]));
+      var c = card(x[0]); if (x[3]) c.appendChild(el("span", "tag", x[3])); c.appendChild(el("p", null, x[2]));
       var a = el("a", "btn small", "Открыть сайт ↗"); a.href = x[1]; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); v.appendChild(c);
     });
     v.appendChild(el("p", "notice-small", "Ссылки ведут на внешние сайты; курс с ними не связан."));
@@ -1299,7 +1308,7 @@
   function viewMaterials(v) {
     pageHead(v, "Полезные материалы", "Короткая подборка. Основная программа — на «Карте уровней».");
     var t = el("div", "tiles");
-    [["#dicts", "Онлайн-словари", "проверить слово и произношение"], ["#media", "Видео и аудирование", "DW, Easy German"], ["#speech", "Разговорная речь и сленг", "в курсе"], ["#formal", "Вежливый немецкий", "в курсе"], ["#sites", "Учебные сайты", "дополнительная практика"], ["#ielts", "Подготовка к Goethe-Zertifikat", "в курсе"]].forEach(function (x) {
+    [["#dicts", "Онлайн-словари", "проверить слово и произношение"], ["#media", "Видео и аудирование", "бесплатно: DW, Easy German"], ["#speech", "Разговорная речь и сленг", "в курсе"], ["#formal", "Вежливый немецкий", "в курсе"], ["#sites", "Учебные сайты", "дополнительная практика"], ["#ielts", "Подготовка к Goethe-Zertifikat", "в курсе"]].forEach(function (x) {
       var b = tileBtn(x[1], x[2], function () { location.hash = x[0]; }); t.appendChild(b);
     });
     v.appendChild(t);

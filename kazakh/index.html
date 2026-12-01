@@ -4412,7 +4412,10 @@ window.PLACE_KZ = {
     t.appendChild(tile("#listen", T("Аудирование", "Listening"), T("Слова пройденных уроков на слух", "Words from passed lessons by ear")));
     t.appendChild(tile("#extra", T("Диалоги в ситуациях", "Situation dialogues"), T("Дорога, магазин, аэропорт, кафе", "Directions, shop, airport, café")));
     box.appendChild(t);
+    box.appendChild(el("p", "notice-small", T("Все источники ниже бесплатные. Начинайте с субтитров и детских передач — там говорят медленнее и проще.", "All sources below are free. Start with subtitles and children's shows: the speech there is slower and simpler.")));
     box.appendChild(extCard("https://tilmedia.kz", "TilMedia.kz", T("Аудио, видео и тексты на казахском для практики на слух.", "Kazakh audio, video and texts for listening practice.")));
+    box.appendChild(extCard("https://www.youtube.com/results?search_query=Easy+Qazaq", "Easy Qazaq · YouTube", T("Уличные интервью на казахском с субтитрами на казахском и английском. A2+.", "Street interviews in Kazakh with Kazakh and English subtitles. A2+.")));
+    box.appendChild(extCard("https://balapan.tv/", "Balapan", T("Детский телеканал на казахском: мультфильмы и передачи с простой и чёткой речью. A1+.", "A Kazakh children's TV channel: cartoons and shows with simple, clear speech. A1+.")));
   };
   PAGES.sites = (box) => {
     pageHead(box, T("Полезные учебные сайты", "Useful learning sites"), T("Внешние бесплатные ресурсы. Откроются в новой вкладке.", "External free resources. They open in a new tab."));

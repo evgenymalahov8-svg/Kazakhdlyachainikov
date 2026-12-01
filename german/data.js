@@ -63,7 +63,7 @@ window.DE = window.DE || { lessons: [] };
     "<h3>Какой немецкий</h3><p>Основа — литературный немецкий Германии. Где в Австрии говорят иначе, это отмечено: вторая транскрипция (AT), озвучка и пометки о словах (Januar — Jänner) и приветствиях (Grüß Gott). Про Швейцарию — в разделе «Звуки и чтение».</p>" +
     "<h3>Программа</h3><p>Порядок тем и грамматики сверен с учебником DaF kompakt A1–B1: уровни 1–30 — его ступень A1, уровни 31–90 — A2, уровни 91–180 — B1. Тексты, слова и задания составлены для этого курса.</p>" +
     "<h3>Как устроен уровень</h3><p>Каждый уровень: <b>разминка</b> (повторение через 1, 3, 7 и 14 дней) → <b>диалог на слух</b> → <b>слова</b> (10 новых, существительные — с артиклем) → <b>звуки</b> → <b>грамматика</b> с объяснением «почему» → <b>практика</b> (сборка и перевод предложений, ответы вслух, задача урока) → <b>босс-тест</b> (нужно 80%). Уровень занимает 30–45 минут, блоки сохраняются.</p>" +
-    "<h3>Что готово</h3><p>Уровни 1–5 уже открыты: это пилот курса. Остальные пишутся и будут появляться по очереди.</p>" +
+    "<h3>Что готово</h3><p>Уровни 1–10 уже открыты. Остальные пишутся и будут появляться по очереди.</p>" +
     "<h3>Как набирать ä, ö, ü, ß</h3><p>На телефоне — долгим нажатием на a, o, u, s. Можно писать и ae, oe, ue, ss: ответ засчитается. Если умлаут забыт совсем (schon вместо schön), курс засчитает ответ, но покажет правильное написание.</p>" +
     "<h3>Озвучка и микрофон</h3><p>Слова и диалоги озвучивает голос вашего браузера или телефона. Немецкий голос Германии есть почти везде, австрийский — не на всех устройствах. Проверка «Повторить вслух» сравнивает распознанный текст, а не звуки, — это ориентир.</p>" +
     "<h3>Прогресс</h3><p>Хранится только в этом браузере, отдельно от других курсов. Перенести его можно кодом в «Профиле и настройках».</p>" +
@@ -325,6 +325,255 @@ window.DE = window.DE || { lessons: [] };
     s: [["Es ist halb drei.", "Сейчас половина третьего (2:30)."], ["Der Kurs beginnt um neun Uhr.", "Курс начинается в девять часов.", "Der Kurs beginnt um neun."], ["Am Montag habe ich Zeit.", "В понедельник у меня есть время.", "Ich habe am Montag Zeit."]]
   });
 
+  A.push({ id: 6, world: 1, en: "Monate und Musik", ru: "Месяцы, времена года и даты", topic: "Календарь и праздники",
+    goal: "Назвать месяц и дату, сказать, когда у вас день рождения, и договориться о концерте.",
+    w: [
+      ["der Januar", "deːɐ̯ ˈjanuaːɐ̯", "deːɐ̯ ˈjɛnɐ", "январь (в Австрии — der Jänner)", "Im Januar ist es kalt.", "В январе холодно."],
+      ["der Mai", "deːɐ̯ maɪ̯", "", "май", "Mein Geburtstag ist im Mai.", "Мой день рождения в мае."],
+      ["der Sommer", "deːɐ̯ ˈzɔmɐ", "", "лето", "Im Sommer fahre ich ans Meer.", "Летом я еду на море."],
+      ["der Winter", "deːɐ̯ ˈvɪntɐ", "", "зима", "Der Winter in Astana ist lang.", "Зима в Астане долгая."],
+      ["das Jahr", "das jaːɐ̯", "", "год", "Das Jahr hat zwölf Monate.", "В году двенадцать месяцев."],
+      ["der Geburtstag", "deːɐ̯ ɡəˈbuːɐ̯tstaːk", "", "день рождения", "Wann hast du Geburtstag?", "Когда у тебя день рождения?"],
+      ["das Konzert", "das kɔnˈtsɛʁt", "", "концерт", "Das Konzert ist am Samstag.", "Концерт в субботу."],
+      ["die Musik", "diː muˈziːk", "", "музыка", "Ich höre gern Musik.", "Я люблю слушать музыку."],
+      ["wann", "van", "", "когда", "Wann beginnt das Konzert?", "Когда начинается концерт?"],
+      ["der erste", "deːɐ̯ ˈeːɐ̯stə", "", "первый", "Heute ist der erste Mai.", "Сегодня первое мая."]
+    ],
+    p: { t: "R в конце слова: -er и -r", ipa: "/ɐ/",
+      html: "<p>В начале слова и после согласной немецкое r — горловое <b>/ʁ/</b>: <i>rot, Brot</i>. " + say("rot") + "</p>" +
+        "<p>А в конце слова и в окончании <b>-er</b> r почти не слышно: оно превращается в короткое <b>/ɐ/</b>, похожее на «а». <i>Sommer</i> — «зома», <i>Winter</i> — «винта», <i>Lehrer</i> — «лера». " + say("Sommer") + " " + say("Winter") + "</p>" +
+        "<p>После долгой гласной — тоже «а»: <i>Jahr</i> — «яа», <i>hier</i> — «хиа». " + say("Jahr") + " " + say("hier") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> если чётко раскатывать «р» в конце, звучит неестественно, а на слух вы не узнаете знакомые слова. <b>Lehrer</b> (учитель) и <b>Lehrerin</b> (учительница) — во втором слове r снова слышно, потому что за ним гласная.</div>",
+      ukus: "в Австрии и Баварии r часто раскатистое, как русское «р», и в конце слова слышно лучше. Месяцы: в Австрии <b>Jänner</b> вместо Januar, иногда <b>Feber</b> вместо Februar.",
+      pairs: [["Lehrer", "Lehrerin"], ["Tür", "Türen"], ["Jahr", "Jahre"]], drill: ["Sommer", "Winter", "Jahr", "Konzert", "Geburtstag"] },
+    g: { t: "im Mai, am ersten Mai: месяцы и даты",
+      html: "<p>Все месяцы и времена года — мужского рода: <i>der Januar, der Mai, der Sommer</i>. Отвечая на «когда?», говорят <b>im</b> (= in dem):</p>" +
+        "<p><b>im</b> + месяц или время года: <i>im Mai, im Winter</i>. <b>am</b> + день недели или дата: <i>am Montag, am ersten Mai</i>. <b>um</b> + час (уровень 5).</p>" +
+        "<h3>Порядковые числа</h3><table><tr><th>Число</th><th>Какое число?</th><th>Когда? (am …)</th></tr>" +
+        "<tr><td>1–19: +t</td><td>der zwei<b>te</b>, der fünf<b>te</b></td><td>am zwei<b>ten</b>, am fünf<b>ten</b></td></tr>" +
+        "<tr><td>от 20: +st</td><td>der zwanzig<b>ste</b></td><td>am zwanzig<b>sten</b></td></tr>" +
+        "<tr><td>Исключения</td><td>der <b>erste</b>, der <b>dritte</b>, der <b>siebte</b></td><td>am ersten, am dritten, am siebten</td></tr></table>" +
+        "<div class='why'><b>Почему окончание меняется?</b> «Какое сегодня число?» — <i>Heute ist der dritt<b>e</b> Mai</i>. «Когда?» — после am окончание <b>-en</b>: <i>am dritt<b>en</b> Mai</i>. На письме — точка после цифры: <i>am 3. Mai</i>, <i>der 1. Januar</i>.</div>" +
+        "<p class='brk'>«Когда у тебя день рождения?» — <b>Wann hast du Geburtstag?</b> Ответ: <i>Am zwölften April.</i> Поздравление: <b>Alles Gute zum Geburtstag!</b></p>",
+      tasks: [
+        ["c", "Mein Geburtstag ist ___ Juni.", "im|am|um", 0, "Месяц → <b>im</b>."],
+        ["c", "Das Konzert ist ___ Samstag.", "am|im|um", 0, "День недели → <b>am</b>."],
+        ["c", "___ Winter ist es kalt.", "Im|Am|Um", 0, "Время года → <b>im</b>."],
+        ["c", "Heute ist der ___ Mai. (1.)", "erste|einte|einste", 0, "Исключение: 1 → <b>erste</b>."],
+        ["c", "Am ___ März. (3.)", "dritten|dreiten|drittem", 0, "3 → dritte; после am → <b>dritten</b>."],
+        ["c", "Am ___ Oktober. (20.)", "zwanzigsten|zwanzigten|zwanzigen", 0, "От 20 → +st: <b>zwanzigsten</b>."],
+        ["c", "Какого рода месяцы?", "мужского|женского|среднего", 0, "Все месяцы — <b>der</b>."],
+        ["t", "Когда у тебя день рождения?", "Wann hast du Geburtstag?|Wann ist dein Geburtstag?", "Wann hast du Geburtstag?"],
+        ["t", "Концерт пятого мая.", "Das Konzert ist am fünften Mai.|Das Konzert ist am 5. Mai.", "am + fünf<b>ten</b> + Mai."],
+        ["b", "Im Sommer höre ich gern Musik im Park.", "Летом я люблю слушать музыку в парке.", "im Sommer; gern — «с удовольствием»."]
+      ] },
+    d: { t: "Пойдём на концерт?",
+      l: [["A", "Wann hast du Geburtstag?", "Когда у тебя день рождения?"], ["B", "Am zwölften Mai. Und du?", "Двенадцатого мая. А у тебя?"], ["A", "Im Januar, am dritten.", "В январе, третьего."],
+        ["B", "Am zwölften Mai gibt es ein Konzert im Park. Kommst du mit?", "Двенадцатого мая в парке концерт. Пойдёшь со мной?"], ["A", "Super! Was für Musik?", "Супер! Какая музыка?"], ["B", "Jazz. Das ist mein Geburtstagsgeschenk!", "Джаз. Это мой подарок на день рождения!"]],
+      q: [["Когда день рождения у B?", "12 мая|3 января|20 мая", 0, "Am zwölften Mai."], ["Когда день рождения у A?", "3 января|12 января|3 мая", 0, "Im Januar, am dritten."], ["Какая музыка на концерте?", "Джаз|Рок|Классика", 0, "Jazz."]] },
+    s: [["Mein Geburtstag ist im Mai.", "Мой день рождения в мае."], ["Heute ist der erste Juni.", "Сегодня первое июня.", "Heute ist der 1. Juni."], ["Wann beginnt das Konzert?", "Когда начинается концерт?"]]
+  });
+
+  A.push({ id: 7, world: 2, en: "Meine Familie", ru: "Семья: mein, dein, sein, ihr", topic: "Семья",
+    goal: "Рассказать о своей семье и спросить о семье собеседника.",
+    w: [
+      ["die Familie", "diː faˈmiːli̯ə", "", "семья", "Meine Familie ist groß.", "Моя семья большая."],
+      ["die Mutter", "diː ˈmʊtɐ", "", "мать, мама", "Meine Mutter ist Ärztin.", "Моя мама врач."],
+      ["der Vater", "deːɐ̯ ˈfaːtɐ", "", "отец, папа", "Mein Vater arbeitet viel.", "Мой папа много работает."],
+      ["die Eltern", "diː ˈɛltɐn", "", "родители (только мн. ч.)", "Meine Eltern wohnen in Almaty.", "Мои родители живут в Алматы."],
+      ["der Bruder", "deːɐ̯ ˈbʁuːdɐ", "", "брат (мн. ч. die Brüder)", "Das ist mein Bruder.", "Это мой брат."],
+      ["die Schwester", "diː ˈʃvɛstɐ", "", "сестра", "Meine Schwester ist zehn.", "Моей сестре десять."],
+      ["die Geschwister", "diː ɡəˈʃvɪstɐ", "", "братья и сёстры (мн. ч.)", "Hast du Geschwister?", "У тебя есть братья или сёстры?"],
+      ["der Sohn", "deːɐ̯ zoːn", "", "сын (мн. ч. die Söhne)", "Ihr Sohn heißt Tim.", "Её сына зовут Тим."],
+      ["die Tochter", "diː ˈtɔxtɐ", "", "дочь (мн. ч. die Töchter)", "Seine Tochter studiert.", "Его дочь учится в университете."],
+      ["verheiratet", "fɛɐ̯ˈhaɪ̯ʁaːtət", "", "женат, замужем", "Mein Bruder ist verheiratet.", "Мой брат женат."]
+    ],
+    p: { t: "Умлаут во множественном: Bruder → Brüder", ipa: "/ʊ/ → /ʏ/",
+      html: "<p>Многие слова образуют множественное число с <b>умлаутом</b>: гласная меняется, и это слышно.</p>" +
+        "<p><b>u → ü</b>: <i>Bruder → Brüder, Mutter → Mütter</i>. Для <b>ü</b> скажите «и» и вытяните губы, как для «у». " + say("Bruder") + " " + say("Brüder") + "</p>" +
+        "<p><b>o → ö</b>: <i>Tochter → Töchter, Sohn → Söhne</i>. Для <b>ö</b> скажите «э» с губами, как для «о». " + say("Tochter") + " " + say("Töchter") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> иногда умлаут — единственный признак множественного: <b>die Mutter</b> (мама) — <b>die Mütter</b> (мамы), <b>der Bruder</b> — <b>die Brüder</b>. Не произнесёте — вас поймут как «один».</div>",
+      ukus: "умлауты звучат одинаково. В Австрии и на юге Германии о родителях и детях говорят и по-домашнему: <b>Mama, Papa</b> — везде; бабушка — <b>Oma</b>, дедушка — <b>Opa</b>.",
+      pairs: [["Bruder", "Brüder"], ["Mutter", "Mütter"], ["Tochter", "Töchter"]], drill: ["Brüder", "Töchter", "Söhne", "Geschwister", "Familie"] },
+    g: { t: "mein, dein, sein, ihr: притяжательные слова",
+      html: "<table><tr><th>Чей?</th><th>der / das (м., ср.)</th><th>die (ж.) и мн. ч.</th></tr>" +
+        "<tr><td>ich → мой</td><td>mein Bruder</td><td>mein<b>e</b> Schwester, mein<b>e</b> Eltern</td></tr>" +
+        "<tr><td>du → твой</td><td>dein Vater</td><td>dein<b>e</b> Mutter</td></tr>" +
+        "<tr><td>er → его</td><td>sein Sohn</td><td>sein<b>e</b> Tochter</td></tr>" +
+        "<tr><td>sie → её</td><td>ihr Sohn</td><td>ihr<b>e</b> Tochter</td></tr>" +
+        "<tr><td>wir → наш</td><td>unser Vater</td><td>unser<b>e</b> Familie</td></tr>" +
+        "<tr><td>Sie → ваш (вежливо)</td><td><b>I</b>hr Bruder</td><td><b>I</b>hr<b>e</b> Eltern</td></tr></table>" +
+        "<div class='why'><b>Почему -e?</b> Притяжательные слова изменяются, как артикль <b>ein</b>: <i>ein Bruder → mein Bruder</i>, <i>eine Schwester → meine Schwester</i>. Во множественном тоже <b>-e</b>: <i>meine Eltern</i>.</div>" +
+        "<div class='why'><b>sein или ihr?</b> Смотрите на хозяина: у него — <b>sein</b>, у неё — <b>ihr</b>. <i>Tim und seine Schwester</i>, <i>Anna und ihr Bruder</i>. Вежливое «ваш» — <b>Ihr</b> с большой буквы.</div>" +
+        "<p class='brk'>Один человек — <b>Das ist</b> mein Bruder. Несколько — <b>Das sind</b> meine Eltern.</p>",
+      tasks: [
+        ["c", "Das ist ___ Schwester.", "meine|mein|meinen", 0, "Schwester — die → <b>meine</b>."],
+        ["c", "Das ist ___ Vater.", "mein|meine|meiner", 0, "Vater — der → <b>mein</b>."],
+        ["c", "Das sind ___ Eltern.", "meine|mein|meinen", 0, "Множественное → <b>meine</b>."],
+        ["c", "Anna und ___ Bruder.", "ihr|sein|dein", 0, "Хозяйка — она → <b>ihr</b>."],
+        ["c", "Tim und ___ Tochter.", "seine|ihre|sein", 0, "Хозяин — он, Tochter — die → <b>seine</b>."],
+        ["c", "Herr Weber, wie heißt ___ Sohn?", "Ihr|dein|sein", 0, "Вежливо «ваш» → <b>Ihr</b>."],
+        ["c", "die Mutter → zwei ___", "Mütter|Muttern|Mutters", 0, "Множественное с умлаутом: <b>Mütter</b>."],
+        ["t", "Это моя семья.", "Das ist meine Familie.", "Familie — die → meine."],
+        ["t", "У тебя есть братья или сёстры?", "Hast du Geschwister?", "Geschwister — одно слово для братьев и сестёр."],
+        ["b", "Meine Eltern wohnen in Almaty, mein Bruder wohnt in Wien.", "Мои родители живут в Алматы, мой брат — в Вене.", "meine (мн.), mein (der Bruder)."]
+      ] },
+    d: { t: "Фото семьи",
+      l: [["A", "Ist das deine Familie?", "Это твоя семья?"], ["B", "Ja. Das sind meine Eltern, und das ist mein Bruder Arman.", "Да. Это мои родители, а это мой брат Арман."], ["A", "Ist dein Bruder verheiratet?", "Твой брат женат?"],
+        ["B", "Ja, und das ist seine Tochter. Sie ist drei.", "Да, а это его дочь. Ей три года."], ["A", "Und wer ist das?", "А это кто?"], ["B", "Meine Schwester Dana. Sie studiert in Wien.", "Моя сестра Дана. Она учится в Вене."]],
+      q: [["Как зовут брата?", "Арман|Дана|Тим", 0, "mein Bruder Arman."], ["Сколько лет его дочери?", "3 года|13 лет|10 лет", 0, "Sie ist drei."], ["Где учится сестра?", "В Вене|В Берлине|В Алматы", 0, "Sie studiert in Wien."]] },
+    s: [["Das ist mein Bruder.", "Это мой брат."], ["Meine Eltern wohnen in Astana.", "Мои родители живут в Астане."], ["Hast du Geschwister?", "У тебя есть братья или сёстры?"]]
+  });
+
+  A.push({ id: 8, world: 2, en: "Im Supermarkt", ru: "Покупки: möchte и винительный падеж", topic: "Покупки",
+    goal: "Купить продукты: сказать, что вам нужно, спросить цену и ответить продавцу.",
+    w: [
+      ["der Supermarkt", "deːɐ̯ ˈzuːpɐmaʁkt", "", "супермаркет", "Der Supermarkt ist neben dem Bahnhof.", "Супермаркет рядом с вокзалом."],
+      ["das Brot", "das bʁoːt", "", "хлеб", "Ich kaufe ein Brot.", "Я покупаю хлеб."],
+      ["die Milch", "diː mɪlç", "", "молоко", "Die Milch kostet einen Euro.", "Молоко стоит один евро."],
+      ["der Apfel", "deːɐ̯ ˈapfl̩", "", "яблоко (мн. ч. die Äpfel)", "Ich möchte einen Apfel.", "Мне яблоко."],
+      ["die Kartoffel", "diː kaʁˈtɔfl̩", "", "картофель (в Австрии — der Erdapfel)", "Ein Kilo Kartoffeln, bitte.", "Килограмм картошки, пожалуйста."],
+      ["die Tomate", "diː toˈmaːtə", "", "помидор (в Австрии — der Paradeiser)", "Die Tomaten sind frisch.", "Помидоры свежие."],
+      ["der Käse", "deːɐ̯ ˈkɛːzə", "", "сыр", "Ich brauche Käse.", "Мне нужен сыр."],
+      ["kosten", "ˈkɔstn̩", "", "стоить", "Was kostet das?", "Сколько это стоит?"],
+      ["ich möchte", "ɪç ˈmœçtə", "", "я хотел(а) бы", "Ich möchte zwei Brötchen.", "Я хотел(а) бы две булочки."],
+      ["brauchen", "ˈbʁaʊ̯xn̩", "", "нуждаться, нужно", "Wir brauchen Milch.", "Нам нужно молоко."]
+    ],
+    p: { t: "Ch: «хь» или «х»", ipa: "/ç/ /x/",
+      html: "<p>Буква <b>ch</b> читается двумя способами — смотрите на гласную <b>перед</b> ней.</p>" +
+        "<p>После <b>a, o, u, au</b> — твёрдое <b>/x/</b>, как русское «х»: <i>Buch, auch, acht, brauchen</i>. " + say("brauchen") + " " + say("acht") + "</p>" +
+        "<p>После <b>e, i, ä, ö, ü, ei, eu</b> и после <b>l, n, r</b> — мягкое <b>/ç/</b>: язык как для «й», но с шипящим выдохом, «хь». <i>ich, Milch, möchte, Küche</i>. " + say("Milch") + " " + say("möchte") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> в одном слове могут быть оба звука, а во множественном звук меняется вместе с гласной: <b>Buch /x/ → Bücher /ç/</b>, <b>Tochter /x/ → Töchter /ç/</b>. Мягкое «хь» нельзя заменять на «ш»: <i>ich</i> — не «иш».</div>",
+      ukus: "в Австрии и Баварии в словах вроде China, Chemie ch читается как «к»: «кина», «кеми». Продукты называются по-своему: Kartoffel — <b>Erdapfel</b>, Tomate — <b>Paradeiser</b>, Sahne — <b>Obers</b>, Brötchen — <b>Semmel</b>.",
+      pairs: [["Buch", "Bücher"], ["Nacht", "Nächte"], ["Tochter", "Töchter"]], drill: ["Milch", "möchte", "brauchen", "ich", "Kuchen"] },
+    g: { t: "ich möchte + винительный падеж: einen, eine, ein",
+      html: "<p>Когда предмет — <b>объект</b> действия (кого? что?), артикль ставится в <b>винительный падеж</b> (Akkusativ). Хорошая новость: меняется только <b>мужской род</b>.</p>" +
+        "<table><tr><th></th><th>Кто? Что? (Nominativ)</th><th>Кого? Что? (Akkusativ)</th></tr>" +
+        "<tr><td>мужской</td><td>der / ein / kein Apfel</td><td><b>den / einen / keinen</b> Apfel</td></tr>" +
+        "<tr><td>женский</td><td>die / eine Milch</td><td>die / eine Milch</td></tr>" +
+        "<tr><td>средний</td><td>das / ein Brot</td><td>das / ein Brot</td></tr>" +
+        "<tr><td>мн. ч.</td><td>die / — Tomaten</td><td>die / — Tomaten</td></tr></table>" +
+        "<div class='why'><b>Почему так?</b> Падеж показывает роль слова: <i><b>Der</b> Käse ist teuer</i> (сыр — подлежащее) — <i>Ich kaufe <b>den</b> Käse</i> (сыр — объект). После <b>möchte, brauche, kaufe, habe</b> — всегда Akkusativ.</div>" +
+        "<h3>möchte — вежливое «хочу»</h3><p>ich <b>möchte</b>, du <b>möchtest</b>, er / sie <b>möchte</b>, wir / sie / Sie <b>möchten</b>. Нет -t у er: <i>er möchte</i>.</p>" +
+        "<p class='brk'>Цена: <b>Was kostet</b> der Käse? (одна вещь) — <b>Was kosten</b> die Äpfel? (несколько). Количество без артикля: <i>ein Kilo Kartoffeln, eine Flasche Milch</i>.</p>",
+      tasks: [
+        ["c", "Ich möchte ___ Apfel.", "einen|ein|eine", 0, "der Apfel → Akkusativ <b>einen</b>."],
+        ["c", "Ich brauche ___ Milch.", "eine|einen|ein", 0, "Женский род не меняется: <b>eine</b>."],
+        ["c", "Wir kaufen ___ Brot.", "ein|einen|eine", 0, "Средний род не меняется: <b>ein</b>."],
+        ["c", "___ Käse ist teuer.", "Der|Den|Einen", 0, "Сыр — подлежащее (Nominativ) → <b>der</b>."],
+        ["c", "Ich nehme ___ Käse.", "den|der|dem", 0, "Объект → Akkusativ → <b>den</b>."],
+        ["c", "Er ___ ein Kilo Tomaten.", "möchte|möchtet|möchtest", 0, "er → <b>möchte</b> (без -t)."],
+        ["c", "Was ___ die Äpfel?", "kosten|kostet|kostest", 0, "Несколько → <b>kosten</b>."],
+        ["t", "Я хотел(а) бы хлеб.", "Ich möchte ein Brot.|Ich möchte Brot.", "das Brot → ein Brot."],
+        ["t", "Сколько стоит сыр?", "Was kostet der Käse?|Wie viel kostet der Käse?", "Одна вещь → kostet."],
+        ["b", "Ich habe keinen Apfel, aber ich habe eine Tomate.", "У меня нет яблока, но есть помидор.", "der Apfel → keinen; die Tomate → eine."]
+      ] },
+    d: { t: "В супермаркете",
+      l: [["A", "Was brauchen wir?", "Что нам нужно?"], ["B", "Wir brauchen Milch, ein Brot und einen Käse.", "Нам нужно молоко, хлеб и сыр."], ["A", "Und Obst?", "А фрукты?"],
+        ["B", "Ja, ein Kilo Äpfel. Was kosten die Äpfel?", "Да, килограмм яблок. Сколько стоят яблоки?"], ["A", "Zwei Euro zwanzig das Kilo.", "Два евро двадцать за килограмм."], ["B", "Gut. Und ich möchte noch Tomaten.", "Хорошо. И я ещё хочу помидоры."]],
+      q: [["Что им нужно?", "Молоко, хлеб и сыр|Только хлеб|Молоко и картошка", 0, "Milch, ein Brot und einen Käse."], ["Сколько стоят яблоки?", "2,20 € за кило|2 € за штуку|12 €", 0, "Zwei Euro zwanzig das Kilo."], ["Что ещё хочет B?", "Помидоры|Картошку|Булочки", 0, "ich möchte noch Tomaten."]] },
+    s: [["Ich möchte einen Apfel.", "Мне яблоко."], ["Was kostet die Milch?", "Сколько стоит молоко?", "Wie viel kostet die Milch?"], ["Wir brauchen ein Kilo Kartoffeln.", "Нам нужен килограмм картошки.", "Wir brauchen ein Kilo Erdäpfel."]]
+  });
+
+  A.push({ id: 9, world: 2, en: "Ich kann, ich muss", ru: "können и müssen; глагол в конце предложения", topic: "Умения и обязанности",
+    goal: "Сказать, что вы умеете и чего не умеете, и что вам нужно сделать.",
+    w: [
+      ["können", "ˈkœnən", "", "мочь, уметь", "Ich kann gut kochen.", "Я хорошо умею готовить."],
+      ["müssen", "ˈmʏsn̩", "", "быть должным, надо", "Ich muss heute arbeiten.", "Мне сегодня надо работать."],
+      ["schwimmen", "ˈʃvɪmən", "", "плавать", "Kannst du schwimmen?", "Ты умеешь плавать?"],
+      ["kochen", "ˈkɔxn̩", "", "готовить (еду)", "Mein Vater kocht gern.", "Мой папа любит готовить."],
+      ["singen", "ˈzɪŋən", "", "петь", "Sie kann sehr gut singen.", "Она очень хорошо поёт."],
+      ["Auto fahren", "ˈaʊ̯to ˈfaːʁən", "", "водить машину", "Ich kann nicht Auto fahren.", "Я не умею водить машину."],
+      ["sprechen", "ˈʃpʁɛçn̩", "", "говорить", "Wir können ein bisschen Deutsch sprechen.", "Мы немного говорим по-немецки."],
+      ["lernen", "ˈlɛʁnən", "", "учить, учиться", "Ich muss Wörter lernen.", "Мне нужно учить слова."],
+      ["leider", "ˈlaɪ̯dɐ", "", "к сожалению", "Leider kann ich nicht kommen.", "К сожалению, я не могу прийти."],
+      ["heute Abend", "ˈhɔɪ̯tə ˈaːbn̩t", "", "сегодня вечером", "Heute Abend muss ich lernen.", "Сегодня вечером мне надо учиться."]
+    ],
+    p: { t: "S: [z], [s] и ß", ipa: "/z/ /s/",
+      html: "<p><b>s перед гласной</b> — звонкое <b>/z/</b>, как «з»: <i>singen, Sohn, Musik, lesen</i>. " + say("singen") + " " + say("lesen") + "</p>" +
+        "<p><b>ss</b>, <b>ß</b> и <b>s на конце</b> — глухое <b>/s/</b>, «с»: <i>müssen, heißen, Fuß, das</i>. " + say("müssen") + " " + say("heißen") + "</p>" +
+        "<p><b>ß</b> пишут после долгой гласной и дифтонга (<i>Straße, heißen</i>), <b>ss</b> — после короткой (<i>müssen, Wasser</i>). Звук одинаковый.</p>" +
+        "<div class='why'><b>Почему важно:</b> звонкость различает слова: <b>reisen</b> /z/ (путешествовать) — <b>reißen</b> /s/ (рвать), <b>Weise</b> /z/ (способ) — <b>weiße</b> /s/ (белые).</div>",
+      ukus: "в Австрии, Баварии и Швейцарии s перед гласной часто звучит глухо: <i>singen</i> — «синген». В Швейцарии вместо ß всегда пишут ss: Strasse.",
+      pairs: [["reisen", "reißen"], ["Weise", "weiße"], ["Muse", "Muße"]], drill: ["singen", "müssen", "heißen", "Musik", "Sohn"] },
+    g: { t: "können и müssen; рамка предложения",
+      html: "<table><tr><th></th><th>können — мочь, уметь</th><th>müssen — надо</th></tr>" +
+        "<tr><td>ich</td><td><b>kann</b></td><td><b>muss</b></td></tr><tr><td>du</td><td><b>kannst</b></td><td><b>musst</b></td></tr>" +
+        "<tr><td>er, sie, es</td><td><b>kann</b></td><td><b>muss</b></td></tr><tr><td>wir</td><td>können</td><td>müssen</td></tr>" +
+        "<tr><td>ihr</td><td>könnt</td><td>müsst</td></tr><tr><td>sie, Sie</td><td>können</td><td>müssen</td></tr></table>" +
+        "<div class='why'><b>Особенность:</b> у ich и er форма одинаковая и <b>без окончания</b>: <i>ich kann, er kann</i> (не «er kannt»). Умлаута нет у ich, du, er: <i>kann, muss</i>.</div>" +
+        "<h3>Рамка: второй глагол — в конец</h3><p>Модальный глагол стоит на <b>втором месте</b>, а основной — в <b>неопределённой форме</b> в самом <b>конце</b>:</p>" +
+        "<p><i>Ich <b>kann</b> sehr gut <b>schwimmen</b>.</i> · <i>Heute <b>muss</b> ich lange <b>arbeiten</b>.</i> · <i><b>Kannst</b> du Auto <b>fahren</b>?</i></p>" +
+        "<div class='why'><b>Почему так?</b> Немецкое предложение похоже на «рамку»: два глагола обнимают всё остальное. Слушатель узнаёт главное действие в конце — поэтому немцы слушают до последнего слова.</div>" +
+        "<p class='brk'>Отрицание — <b>nicht</b> перед последним глаголом: <i>Ich kann nicht kommen.</i></p>",
+      tasks: [
+        ["c", "Ich ___ gut kochen.", "kann|kannst|können", 0, "ich → <b>kann</b>."],
+        ["c", "Du ___ heute arbeiten.", "musst|muss|müsst", 0, "du → <b>musst</b>."],
+        ["c", "Er ___ nicht schwimmen.", "kann|kannt|könnt", 0, "er → <b>kann</b> (без окончания)."],
+        ["c", "Wir ___ Deutsch lernen.", "müssen|muss|müsst", 0, "wir → <b>müssen</b>."],
+        ["c", "Правильный порядок:", "Ich kann gut singen.|Ich kann singen gut.|Ich singen kann gut.", 0, "Модальный — 2-е место, основной — в конце."],
+        ["c", "Heute Abend ___ ich lernen.", "muss|ich muss|müssen", 0, "Если в начале heute Abend, глагол всё равно 2-й: <b>muss</b> ich."],
+        ["c", "Kannst du Auto ___?", "fahren|fährst|fährt", 0, "В конце — неопределённая форма: <b>fahren</b>."],
+        ["t", "Ты умеешь плавать?", "Kannst du schwimmen?", "Вопрос: глагол на 1-м месте, schwimmen в конце."],
+        ["t", "К сожалению, я не могу прийти.", "Leider kann ich nicht kommen.", "Leider на 1-м месте → kann на 2-м, kommen в конце."],
+        ["b", "Ich muss heute Abend Wörter lernen.", "Мне сегодня вечером надо учить слова.", "muss — 2-е место, lernen — в конце."]
+      ] },
+    d: { t: "Пойдём плавать?",
+      l: [["A", "Kannst du schwimmen?", "Ты умеешь плавать?"], ["B", "Ja, ein bisschen. Warum?", "Да, немного. А что?"], ["A", "Gehen wir heute Abend ins Schwimmbad?", "Пойдём сегодня вечером в бассейн?"],
+        ["B", "Heute Abend kann ich leider nicht. Ich muss Deutsch lernen.", "Сегодня вечером, к сожалению, не могу. Мне надо учить немецкий."], ["A", "Und am Samstag?", "А в субботу?"], ["B", "Am Samstag kann ich. Aber ich muss um zwölf zu Hause sein.", "В субботу могу. Но в двенадцать мне надо быть дома."]],
+      q: [["Умеет ли B плавать?", "Да, немного|Нет|Очень хорошо", 0, "Ja, ein bisschen."], ["Почему B не может сегодня вечером?", "Надо учить немецкий|Надо работать|Болеет", 0, "Ich muss Deutsch lernen."], ["Когда они пойдут?", "В субботу|Сегодня вечером|В воскресенье", 0, "Am Samstag kann ich."]] },
+    s: [["Ich kann ein bisschen Deutsch sprechen.", "Я немного говорю по-немецки."], ["Heute muss ich arbeiten.", "Сегодня мне надо работать.", "Ich muss heute arbeiten."], ["Kannst du Auto fahren?", "Ты умеешь водить машину?"]]
+  });
+
+  A.push({ id: 10, world: 2, en: "Hobbys", ru: "Хобби: gern и глаголы с меняющейся гласной", topic: "Хобби и свободное время",
+    goal: "Рассказать о своих хобби, спросить о чужих и сказать, что нравится больше.",
+    w: [
+      ["das Hobby", "das ˈhɔbi", "", "хобби (мн. ч. die Hobbys)", "Was sind deine Hobbys?", "Какие у тебя хобби?"],
+      ["die Freizeit", "diː ˈfʁaɪ̯tsaɪ̯t", "", "свободное время", "In meiner Freizeit lese ich.", "В свободное время я читаю."],
+      ["lesen", "ˈleːzn̩", "", "читать (er liest)", "Sie liest gern Romane.", "Она любит читать романы."],
+      ["fahren", "ˈfaːʁən", "", "ехать, ездить (er fährt)", "Er fährt gern Fahrrad.", "Он любит кататься на велосипеде."],
+      ["das Fahrrad", "das ˈfaːɐ̯ʁaːt", "", "велосипед (разговорно das Rad)", "Mein Fahrrad ist neu.", "Мой велосипед новый."],
+      ["spielen", "ˈʃpiːlən", "", "играть", "Wir spielen Fußball.", "Мы играем в футбол."],
+      ["tanzen", "ˈtantsn̩", "", "танцевать", "Tanzt du gern?", "Ты любишь танцевать?"],
+      ["malen", "ˈmaːlən", "", "рисовать (красками)", "Meine Schwester malt sehr gut.", "Моя сестра очень хорошо рисует."],
+      ["oft", "ɔft", "", "часто", "Ich gehe oft ins Kino.", "Я часто хожу в кино."],
+      ["lieber", "ˈliːbɐ", "", "охотнее, больше нравится", "Ich lese lieber.", "Я больше люблю читать."]
+    ],
+    p: { t: "Ei и ie: не перепутать", ipa: "/aɪ̯/ /iː/",
+      html: "<p>Два сочетания, которые русскоговорящие часто путают. Правило: <b>читайте вторую букву</b>.</p>" +
+        "<p><b>ei</b> — «ай»: <i>Freizeit, mein, leider</i>. " + say("Freizeit") + " " + say("leider") + "</p>" +
+        "<p><b>ie</b> — долгое «и»: <i>spielen, lieber, liest, sieht</i>. " + say("spielen") + " " + say("lieber") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> слова различаются только этим: <b>Leid</b> (горе) — <b>Lied</b> (песня), <b>Wein</b> (вино) — <b>Wien</b> (Вена), <b>bei</b> (у) — <b>Biene</b> (пчела).</div>",
+      ukus: "ei и ie звучат одинаково. Велосипед в Австрии и на юге чаще <b>das Rad</b>, в Швейцарии — <b>das Velo</b>. «Играть в футбол» — везде Fußball spielen, в Австрии говорят ещё <b>kicken</b>.",
+      pairs: [["Leid", "Lied"], ["Wein", "Wien"], ["Reise", "Riese"]], drill: ["Freizeit", "spielen", "lieber", "leider", "liest"] },
+    g: { t: "gern / lieber; глаголы с меняющейся гласной",
+      html: "<p>«Люблю что-то делать» по-немецки — глагол + <b>gern</b>: <i>Ich lese <b>gern</b></i> (я люблю читать). Не люблю — <b>nicht gern</b>. Больше люблю — <b>lieber</b>: <i>Ich tanze gern, aber ich male lieber.</i></p>" +
+        "<h3>Гласная меняется у du и er</h3><p>У некоторых глаголов в формах <b>du</b> и <b>er / sie / es</b> меняется гласная. У ich, wir, ihr, sie — нет.</p>" +
+        "<table><tr><th>Тип</th><th>ich</th><th>du</th><th>er / sie</th></tr>" +
+        "<tr><td>a → ä</td><td>fahre</td><td>f<b>ä</b>hrst</td><td>f<b>ä</b>hrt</td></tr>" +
+        "<tr><td>e → ie</td><td>lese</td><td>l<b>ie</b>st</td><td>l<b>ie</b>st</td></tr>" +
+        "<tr><td>e → i</td><td>spreche</td><td>spr<b>i</b>chst</td><td>spr<b>i</b>cht</td></tr></table>" +
+        "<div class='why'><b>Как запомнить?</b> Это частые глаголы: fahren, schlafen (a → ä), lesen, sehen (e → ie), sprechen, essen, treffen (e → i). В словарях курса такая форма указана в скобках: <i>lesen (er liest)</i>. У du после s окончание просто <b>-t</b>: du liest (не «du liesst»).</div>" +
+        "<p class='brk'>Вопрос: <b>Was machst du in deiner Freizeit?</b> — Что ты делаешь в свободное время? <b>Was sind deine Hobbys?</b> — Какие у тебя хобби?</p>",
+      tasks: [
+        ["c", "Er ___ gern Fahrrad.", "fährt|fahrt|fährst", 0, "a → ä у er: <b>fährt</b>."],
+        ["c", "Du ___ viel.", "liest|lest|liesst", 0, "e → ie, после s — только -t: <b>liest</b>."],
+        ["c", "Sie ___ Deutsch und Englisch.", "spricht|sprecht|sprichst", 0, "e → i у sie (она): <b>spricht</b>."],
+        ["c", "Wir ___ gern Fußball.", "spielen|spielt|spiele", 0, "wir → <b>spielen</b>."],
+        ["c", "Ich ___ jeden Tag.", "lese|liese|lies", 0, "У ich гласная не меняется: <b>lese</b>."],
+        ["c", "«Я люблю танцевать» —", "Ich tanze gern.|Ich gern tanze.|Ich liebe tanze.", 0, "Глагол + <b>gern</b>."],
+        ["c", "Ich male gern, aber ich lese ___.", "lieber|gerner|mehr gern", 0, "Сравнение от gern — <b>lieber</b>."],
+        ["t", "Что ты делаешь в свободное время?", "Was machst du in deiner Freizeit?", "in deiner Freizeit — в твоё свободное время."],
+        ["t", "Она любит читать.", "Sie liest gern.", "lesen → sie liest + gern."],
+        ["b", "Mein Bruder spielt gern Fußball, aber ich tanze lieber.", "Мой брат любит играть в футбол, а я больше люблю танцевать.", "gern — любит; lieber — больше нравится."]
+      ] },
+    d: { t: "Что ты делаешь в свободное время?",
+      l: [["A", "Was machst du in deiner Freizeit?", "Что ты делаешь в свободное время?"], ["B", "Ich lese gern und ich fahre oft Fahrrad. Und du?", "Я люблю читать и часто катаюсь на велосипеде. А ты?"], ["A", "Ich tanze gern. Mein Freund spielt Fußball, aber ich finde Fußball langweilig.", "Я люблю танцевать. Мой друг играет в футбол, а мне футбол кажется скучным."],
+        ["B", "Tanzt du oft?", "Ты часто танцуешь?"], ["A", "Zweimal pro Woche. Und am Wochenende male ich.", "Два раза в неделю. А по выходным рисую."], ["B", "Toll! Malst du lieber oder tanzt du lieber?", "Здорово! Тебе больше нравится рисовать или танцевать?"], ["A", "Ich tanze lieber!", "Танцевать!"]],
+      q: [["Чем занимается B?", "Читает и катается на велосипеде|Танцует|Играет в футбол", 0, "Ich lese gern und ich fahre oft Fahrrad."], ["Как часто A танцует?", "Два раза в неделю|Каждый день|По выходным", 0, "Zweimal pro Woche."], ["Что A больше любит?", "Танцевать|Рисовать|Читать", 0, "Ich tanze lieber!"]] },
+    s: [["Ich lese gern.", "Я люблю читать."], ["Er fährt oft Fahrrad.", "Он часто катается на велосипеде.", "Er fährt oft Rad."], ["Was machst du in deiner Freizeit?", "Что ты делаешь в свободное время?"]]
+  });
+
   // ---------- Новая методика: задача урока, «я умею», ответы вслух, письмо ----------
   DE.v2 = {
     1: { task: "Поздороваться с новым человеком, представиться, спросить его имя и попрощаться — на «ты» и на «вы».",
@@ -346,7 +595,27 @@ window.DE = window.DE || { lessons: [] };
     5: { task: "Сказать, который час, и договориться о встрече на конкретный день и время.",
       can: ["Могу спросить и назвать время: Wie spät ist es? Es ist halb drei", "Могу понять официальное время: vierzehn Uhr dreißig", "Могу договориться о встрече: am Montag um sieben"],
       speak: [["Wie spät ist es?", "Который час?", "Es ist Viertel nach zehn."], ["Hast du am Montag Zeit?", "У тебя есть время в понедельник?", "Ja, am Montag habe ich Zeit."], ["Um wie viel Uhr?", "Во сколько?", "Um halb sieben."]],
-      write: "Напишите сообщение другу: предложите встретиться, назовите день и время, ответьте, если у него нет времени." }
+      write: "Напишите сообщение другу: предложите встретиться, назовите день и время, ответьте, если у него нет времени." },
+    6: { task: "Назвать дату своего дня рождения и договориться пойти на концерт в определённый день.",
+      can: ["Могу назвать месяц и время года: im Mai, im Winter", "Могу назвать дату: am ersten Mai, am 12. Juni", "Могу спросить: Wann hast du Geburtstag?"],
+      speak: [["Wann hast du Geburtstag?", "Когда у тебя день рождения?", "Am zwölften Mai."], ["Welcher Tag ist heute?", "Какое сегодня число?", "Heute ist der erste Juni."], ["Wann ist das Konzert?", "Когда концерт?", "Am Samstag, im Park."]],
+      write: "Напишите, когда дни рождения у вас и у трёх близких людей, и в каком месяце ваш любимый праздник." },
+    7: { task: "Показать фото семьи и рассказать, кто есть кто.",
+      can: ["Могу назвать членов семьи: Mutter, Vater, Bruder, Schwester", "Могу сказать «мой, твой, его, её»: mein, dein, sein, ihr", "Могу спросить: Hast du Geschwister?"],
+      speak: [["Hast du Geschwister?", "У тебя есть братья или сёстры?", "Ja, ich habe einen Bruder und eine Schwester."], ["Wo wohnen deine Eltern?", "Где живут твои родители?", "Meine Eltern wohnen in Almaty."], ["Wie heißt deine Mutter?", "Как зовут твою маму?", "Meine Mutter heißt Gulnara."]],
+      write: "Опишите свою семью: кто есть, как зовут, где живут, чем занимаются — 5–6 предложений с mein / meine, sein / ihr." },
+    8: { task: "Составить список покупок и купить продукты, спросив цены.",
+      can: ["Могу сказать, что мне нужно: Ich brauche…, Ich möchte…", "Могу поставить артикль в Akkusativ: einen Apfel, eine Tomate, ein Brot", "Могу спросить цену: Was kostet / kosten…?"],
+      speak: [["Was möchten Sie?", "Что вы хотите?", "Ich möchte ein Brot und einen Käse."], ["Was kosten die Äpfel?", "Сколько стоят яблоки?", "Zwei Euro das Kilo."], ["Brauchen wir Milch?", "Нам нужно молоко?", "Ja, wir brauchen eine Flasche Milch."]],
+      write: "Напишите список покупок на неделю (6–8 продуктов) и короткий диалог с продавцом." },
+    9: { task: "Рассказать, что вы умеете, и отказаться от приглашения, объяснив, что вам нужно сделать.",
+      can: ["Могу сказать, что умею: Ich kann gut kochen", "Могу сказать, что надо: Ich muss lernen", "Могу поставить второй глагол в конец предложения"],
+      speak: [["Kannst du schwimmen?", "Ты умеешь плавать?", "Ja, ich kann gut schwimmen."], ["Kommst du heute Abend?", "Придёшь сегодня вечером?", "Leider kann ich nicht. Ich muss arbeiten."], ["Was kannst du gut?", "Что ты хорошо умеешь?", "Ich kann gut singen und kochen."]],
+      write: "Напишите 3 вещи, которые вы умеете, 2 — которые не умеете, и что вам нужно сделать на этой неделе." },
+    10: { task: "Рассказать о своих хобби и узнать, что любит собеседник.",
+      can: ["Могу сказать, что люблю: Ich lese gern, ich tanze lieber", "Могу спрягать fahren, lesen, sprechen: er fährt, sie liest", "Могу спросить: Was machst du in deiner Freizeit?"],
+      speak: [["Was machst du in deiner Freizeit?", "Что ты делаешь в свободное время?", "Ich lese gern und ich fahre Fahrrad."], ["Spielst du Fußball?", "Ты играешь в футбол?", "Nein, ich tanze lieber."], ["Was macht deine Schwester gern?", "Что любит делать твоя сестра?", "Sie liest gern und malt."]],
+      write: "Напишите о хобби — своих и одного друга: что вы любите, как часто этим занимаетесь и что нравится больше." }
   };
 
   // ---------- Разговорная речь и сленг: [фраза, значение, пример, регион uk=Германия / us=Австрия / "" — везде] ----------
@@ -497,10 +766,11 @@ window.DE = window.DE || { lessons: [] };
 })(window.DE);
 
 /* ==== placement-de ==== */
-/* Входной тест: немецкий. [навык, этап, вариант, вопрос, "верный|…", тема, озвучка]. Пока один этап — уровни 1–5. */
+/* Входной тест: немецкий. [навык, этап, вариант, вопрос, "верный|…", тема, озвучка]. Этапы: уровни 1–5 и 6–10. */
 window.PLACE_DE = {
   stages: [
-    { name: "Основы (уровни 1–5)", label: "A1 (начало)", from: 1, to: 5 }
+    { name: "Основы (уровни 1–5)", label: "A1 (начало)", from: 1, to: 5 },
+    { name: "Город и люди (уровни 6–10)", label: "A1 (уверенно)", from: 6, to: 10 }
   ],
   zeroLabel: "с нуля",
   bank: [
@@ -523,7 +793,29 @@ window.PLACE_DE = {
     ["g", 0, 1, "<span lang='de'>das Buch → zwei ___</span>", "Bücher|Buchs|Buche|Büche", "множественное число"],
     ["r", 0, 1, "<p lang='de'>Morgen ist Montag. Am Montag habe ich um vier einen Termin.</p>Когда встреча?", "в понедельник в 16:00|сегодня в 16:00|в понедельник в 4 утра|не сказано", "встречи"],
     ["l", 0, 1, "", "Откуда ты?|Где ты живёшь?|Как тебя зовут?|Сколько тебе лет?", "вопросы", "Woher kommst du?"],
-    ["l", 0, 1, "", "47|74|407|57", "числа", "siebenundvierzig"]
+    ["l", 0, 1, "", "47|74|407|57", "числа", "siebenundvierzig"],
+    // Этап 2: уровни 6–10 · вариант A
+    ["v", 1, 0, "Что значит <b lang='de'>die Geschwister</b>?", "братья и сёстры|родители|дети|бабушка и дедушка", "семья"],
+    ["v", 1, 0, "Что значит <b lang='de'>leider</b>?", "к сожалению|конечно|часто|охотно", "умения"],
+    ["g", 1, 0, "<span lang='de'>Mein Geburtstag ist ___ Mai.</span>", "im|am|um|in", "даты"],
+    ["g", 1, 0, "<span lang='de'>Das sind ___ Eltern.</span>", "meine|mein|meinen|meiner", "притяжательные"],
+    ["g", 1, 0, "<span lang='de'>Ich möchte ___ Apfel.</span>", "einen|ein|eine|einem", "Akkusativ"],
+    ["g", 1, 0, "<span lang='de'>Er ___ gut kochen.</span>", "kann|kannt|kannst|können", "können"],
+    ["g", 1, 0, "<span lang='de'>Sie ___ gern Romane.</span>", "liest|lest|lesen|liesst", "глаголы с меняющейся гласной"],
+    ["r", 1, 0, "<p lang='de'>Heute Abend kann ich leider nicht. Ich muss Deutsch lernen. Aber am Samstag habe ich Zeit.</p>Когда у автора есть время?", "в субботу|сегодня вечером|в воскресенье|не сказано", "договорённости"],
+    ["l", 1, 0, "", "Когда у тебя день рождения?|Сколько тебе лет?|Где ты живёшь?|Когда концерт?", "даты", "Wann hast du Geburtstag?"],
+    ["l", 1, 0, "", "Мне нужно молоко и хлеб.|Мне нравится молоко.|У меня нет хлеба.|Сколько стоит хлеб?", "покупки", "Ich brauche Milch und Brot."],
+    // Этап 2 · вариант B
+    ["v", 1, 1, "Что значит <b lang='de'>die Freizeit</b>?", "свободное время|работа|выходные|отпуск", "хобби"],
+    ["v", 1, 1, "Что значит <b lang='de'>kosten</b>?", "стоить|покупать|готовить|нуждаться", "покупки"],
+    ["g", 1, 1, "<span lang='de'>Das Konzert ist am ___ Juni. (3.)</span>", "dritten|dreiten|dritte|drei", "даты"],
+    ["g", 1, 1, "<span lang='de'>Anna und ___ Bruder.</span>", "ihr|sein|ihre|seine", "притяжательные"],
+    ["g", 1, 1, "<span lang='de'>Ich brauche ___ Käse.</span>", "keinen|kein|keine|nicht", "Akkusativ"],
+    ["g", 1, 1, "<span lang='de'>Heute ___ ich arbeiten.</span>", "muss|musst|müssen|ich muss", "müssen"],
+    ["g", 1, 1, "<span lang='de'>Er ___ gern Fahrrad.</span>", "fährt|fahrt|fährst|fahren", "глаголы с меняющейся гласной"],
+    ["r", 1, 1, "<p lang='de'>Meine Schwester Dana studiert in Wien. Mein Bruder ist verheiratet und hat eine Tochter.</p>Где учится сестра?", "в Вене|в Берлине|в Алматы|не сказано", "семья"],
+    ["l", 1, 1, "", "Ты умеешь плавать?|Ты любишь плавать?|Ты часто плаваешь?|Где ты плаваешь?", "умения", "Kannst du schwimmen?"],
+    ["l", 1, 1, "", "Я больше люблю танцевать.|Я не люблю танцевать.|Я часто танцую.|Я умею танцевать.", "хобби", "Ich tanze lieber."]
   ]
 };
 
