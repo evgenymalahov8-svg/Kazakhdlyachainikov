@@ -1099,6 +1099,9 @@
     var t = el("div", "tiles");
     LESSONS.forEach(function (L) { t.appendChild(tileBtn("Уровень " + L.id + ": " + L.d.t, L.topic + " · вопросов: " + L.d.q.length, function () { startTrain("Аудирование: " + L.d.t, listenSteps(L), "#listen"); })); });
     v.appendChild(t);
+    var fc = card("Где ещё слушать бесплатно"); fc.appendChild(el("p", null, "Когда пройдёте диалоги курса, слушайте живую речь: видео, подкасты и новости для учащихся."));
+    var fl = el("ul"); RES.media[2].slice(0, 4).forEach(function (x) { var li = el("li"), a = el("a", null, x[0] + " ↗"); a.href = x[1]; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a); li.appendChild(document.createTextNode(" — " + (x[3] || ""))); fl.appendChild(li); }); fc.appendChild(fl);
+    var fr = el("div", "row"); fr.appendChild(aBtn("#media", "Все бесплатные источники", "primary")); fc.appendChild(fr); v.appendChild(fc);
   }
 
   // ======================================================================
@@ -1269,6 +1272,7 @@
       v.appendChild(c); n = to + 1;
     });
   }
+  var MEDIA_TIPS = "<p><b>Как слушать с пользой</b></p><p>1. Каждый день 10–15 минут — лучше, чем час раз в неделю. 2. Сначала послушайте без текста, потом с текстом, потом ещё раз без него. 3. Берите то, где вы понимаете больше половины: слишком сложное не учит. 4. Повторяйте фразы вслух за диктором.</p>";
   var RES = {
     dicts: ["Онлайн-словари", "Где проверять значение, произношение и примеры. Все сайты бесплатные.", [
       ["Diccionario de la lengua española (RAE)", "https://dle.rae.es/", "Официальный толковый словарь Королевской академии испанского языка: значения и формы слов."],
@@ -1276,11 +1280,15 @@
       ["WordReference", "https://www.wordreference.com/es/", "Словарь и форум, где носители объясняют тонкости употребления."],
       ["Reverso Context", "https://context.reverso.net/", "Как слово переводится в реальных предложениях."],
       ["Forvo", "https://forvo.com/languages/es/", "Как слово произносят носители из разных стран."]]],
-    media: ["Видео и аудирование", "Слушайте понемногу каждый день. Начинайте с субтитров, потом без них.", [
-      ["RTVE Play", "https://www.rtve.es/play/", "Испанское общественное телевидение и радио: сериалы, новости, документальные фильмы."],
-      ["Dreaming Spanish", "https://www.dreamingspanish.com/", "Видео на понятном испанском по уровням, от самого начала."],
-      ["Radio Ambulante", "https://radioambulante.org/", "Истории из Латинской Америки с текстом — для уровня B1 и выше."],
-      ["TED en Español", "https://www.ted.com/", "Выступления с субтитрами — выберите испанский язык."]]],
+    media: ["Видео и аудирование", "Все источники ниже бесплатные: регистрация не нужна или по желанию. Начинайте с субтитров, потом без них.", [
+      ["Dreaming Spanish", "https://www.youtube.com/@DreamingSpanish", "Видео на понятном испанском по уровням, от самого начала: объясняют картинками и жестами, без перевода.", "A0+ · YouTube"],
+      ["Easy Spanish", "https://www.youtube.com/@EasySpanish", "Уличные интервью в Испании и Латинской Америке с субтитрами на испанском и английском.", "A2+ · Испания и Лат. Америка"],
+      ["Practica Español", "https://www.practicaespanol.com/", "Новости агентства EFE для учащихся: у каждой новости указан уровень, есть видео и задания.", "A2+ · новости"],
+      ["LyricsTraining", "https://lyricstraining.com/es/", "Песни с пропусками в тексте: слушаете и вставляете слова. Можно выбрать сложность.", "A1+ · песни"],
+      ["Hoy Hablamos", "https://www.hoyhablamos.com/", "Короткий ежедневный подкаст о жизни и новостях. Свежие выпуски бесплатны, архив — по подписке.", "A2–B1 · Испания"],
+      ["RTVE Play", "https://www.rtve.es/play/", "Испанское общественное телевидение и радио: сериалы, новости, документальные фильмы.", "B1+ · Испания"],
+      ["TED en Español", "https://www.ted.com/", "Выступления с субтитрами — выберите испанский язык.", "B1+ · субтитры"],
+      ["Radio Ambulante", "https://radioambulante.org/", "Истории из Латинской Америки с текстом.", "B2 · Лат. Америка"]]],
     sites: ["Учебные сайты", "Дополнительная практика к курсу.", [
       ["Instituto Cervantes: AVE Global", "https://ave.cervantes.es/", "Официальный онлайн-курс Института Сервантеса."],
       ["Conjuguemos", "https://conjuguemos.com/", "Тренажёр спряжения глаголов и словаря."],
@@ -1289,8 +1297,9 @@
   };
   function viewRes(v, key) {
     var R = RES[key]; pageHead(v, R[0], R[1]);
+    if (key === "media") { var tip = el("div", "soon-box"); tip.innerHTML = MEDIA_TIPS; v.appendChild(tip); }
     R[2].forEach(function (x) {
-      var c = card(x[0]); c.appendChild(el("p", null, x[2]));
+      var c = card(x[0]); if (x[3]) c.appendChild(el("span", "tag", x[3])); c.appendChild(el("p", null, x[2]));
       var a = el("a", "btn small", "Открыть сайт ↗"); a.href = x[1]; a.target = "_blank"; a.rel = "noopener"; c.appendChild(a); v.appendChild(c);
     });
     v.appendChild(el("p", "notice-small", "Ссылки ведут на внешние сайты; курс с ними не связан."));
@@ -1299,7 +1308,7 @@
   function viewMaterials(v) {
     pageHead(v, "Полезные материалы", "Короткая подборка. Основная программа — на «Карте уровней».");
     var t = el("div", "tiles");
-    [["#dicts", "Онлайн-словари", "проверить слово и произношение"], ["#media", "Видео и аудирование", "RTVE, Dreaming Spanish"], ["#speech", "Разговорная речь и сленг", "в курсе"], ["#formal", "Вежливый испанский", "в курсе"], ["#sites", "Учебные сайты", "дополнительная практика"], ["#ielts", "Подготовка к DELE", "в курсе"]].forEach(function (x) {
+    [["#dicts", "Онлайн-словари", "проверить слово и произношение"], ["#media", "Видео и аудирование", "бесплатно: Dreaming Spanish, EFE"], ["#speech", "Разговорная речь и сленг", "в курсе"], ["#formal", "Вежливый испанский", "в курсе"], ["#sites", "Учебные сайты", "дополнительная практика"], ["#ielts", "Подготовка к DELE", "в курсе"]].forEach(function (x) {
       var b = tileBtn(x[1], x[2], function () { location.hash = x[0]; }); t.appendChild(b);
     });
     v.appendChild(t);

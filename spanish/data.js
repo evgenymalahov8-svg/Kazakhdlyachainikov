@@ -65,7 +65,7 @@ window.ES = window.ES || { lessons: [] };
     "<h3>Что это</h3><p>«Испанский для чайников» — бесплатный курс испанского с нуля: основной курс из 30 уровней — до уровня <b>A1</b>, продолжение 31–180 — до <b>B1+</b>. Он входит в проект «Языки для чайников» вместе с казахским и английским курсами.</p>" +
     "<h3>Какой испанский</h3><p>Основа — испанский Испании. Везде, где в Латинской Америке говорят иначе, это отмечено: у каждого слова две транскрипции (ES и LA), есть озвучка обоих вариантов и пометки о словах (móvil — celular) и формах (vosotros — ustedes).</p>" +
     "<h3>Как устроен уровень</h3><p>Каждый уровень: <b>разминка</b> (повторение прошлого через 1, 3, 7 и 14 дней) → <b>диалог на слух</b> → <b>слова</b> (10 новых, с IPA и озвучкой) → <b>звуки</b> (чтение и произношение) → <b>грамматика</b> (правило с объяснением «почему» и сразу практика) → <b>практика</b> (сборка и перевод предложений, ответы вслух, задача урока) → <b>босс-тест</b> (нужно 80%). Теория всегда закрепляется практикой. Уровень занимает 30–45 минут, блоки сохраняются — можно прерваться.</p>" +
-    "<h3>Что готово</h3><p>Уровни 1–5 уже открыты: это пилот курса. Остальные уровни основного курса (до 30) пишутся и будут появляться по очереди. Дальше — продолжение в три ступени: A1 → A2 (уровни 31–90), A2 → B1 (91–150) и B1 → B1+ (151–180), потом отдельный курс B2. Программа целиком — в разделе «Программа».</p>" +
+    "<h3>Что готово</h3><p>Уровни 1–10 уже открыты. Остальные уровни основного курса (до 30) пишутся и будут появляться по очереди. Дальше — продолжение в три ступени: A1 → A2 (уровни 31–90), A2 → B1 (91–150) и B1 → B1+ (151–180), потом отдельный курс B2. Программа целиком — в разделе «Программа».</p>" +
     "<h3>Озвучка и микрофон</h3><p>Слова и диалоги озвучивает голос вашего браузера или телефона, поэтому звучание зависит от устройства. Лучше всего — Chrome, Edge или Safari. Когда диктор запишет фразы в студии озвучки, вместо синтезатора будет звучать живой голос. Проверка кнопкой «Повторить вслух» сравнивает распознанный текст, а не звуки, — это ориентир, а не оценка произношения.</p>" +
     "<h3>Прогресс</h3><p>Хранится только в этом браузере, отдельно от других курсов. Перенести его можно кодом в разделе «Профиль и настройки».</p>" +
     "<h3>Кто сделал</h3><p>Сайт сделала студентка, у которой нет денег на языковые курсы, но есть на ИИшку. Испанский для автора не родной, поэтому в текстах возможны ошибки — если заметите, напишите в поддержку. Сайт не заменяет учителя и не выдаёт сертификатов.</p>" +
@@ -331,6 +331,250 @@ window.ES = window.ES || { lessons: [] };
     s: [["Tengo un libro y dos cuadernos.", "У меня книга и две тетради.", "Yo tengo un libro y dos cuadernos."], ["¿Dónde están las llaves?", "Где ключи?"], ["El móvil está en la mesa.", "Телефон на столе.", "El celular está en la mesa."]]
   });
 
+  A.push({ id: 6, world: 1, en: "¿Cómo es?", ru: "Прилагательные: описать человека и место", topic: "Люди и места",
+    goal: "Описать друга и свой город: какой он, и согласовать прилагательное с родом и числом.",
+    w: [
+      ["alto", "ˈalto", "", "высокий", "Mi hermano es alto.", "Мой брат высокий."],
+      ["bajo", "ˈbaxo", "", "низкий, невысокий", "Ana es baja y simpática.", "Ана невысокая и милая."],
+      ["simpático", "simˈpatiko", "", "приятный, симпатичный (по характеру)", "Tu amigo es muy simpático.", "Твой друг очень приятный."],
+      ["inteligente", "inteliˈxente", "", "умный", "Es una chica inteligente.", "Она умная девушка."],
+      ["joven", "ˈxoβen", "", "молодой", "Mi profesor es joven.", "Мой преподаватель молодой."],
+      ["grande", "ˈɡɾande", "", "большой", "Madrid es una ciudad grande.", "Мадрид — большой город."],
+      ["pequeño", "peˈkeɲo", "", "маленький", "Mi pueblo es pequeño.", "Моя деревня маленькая."],
+      ["bonito", "boˈnito", "", "красивый (о вещах и местах; в Лат. Америке часто lindo)", "Es una plaza muy bonita.", "Это очень красивая площадь."],
+      ["la ciudad", "la θjuˈðað", "la sjuˈðað", "город", "Almaty es una ciudad bonita.", "Алматы — красивый город."],
+      ["muy", "mui̯", "", "очень", "Es muy alto.", "Он очень высокий."]
+    ],
+    p: { t: "R и RR", ipa: "/ɾ/ /r/",
+      html: "<p>Одно <b>r</b> между гласными — <b>/ɾ/</b>: один быстрый удар кончиком языка, как в русском «пара». <i>pero, caro, Clara</i>. " + say("pero") + " " + say("caro") + "</p>" +
+        "<p><b>rr</b> и <b>r в начале слова</b> — <b>/r/</b>: раскатистое «ррр», несколько ударов. <i>perro, carro, Rosa, rico</i>. " + say("perro") + " " + say("Rosa") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> r и rr различают слова: <b>pero</b> (но) — <b>perro</b> (собака), <b>caro</b> (дорогой) — <b>carro</b> (машина, тележка), <b>coro</b> (хор) — <b>corro</b> (я бегу).</div>",
+      ukus: "r и rr звучат одинаково. В Пуэрто-Рико r в конце слога может звучать почти как «л»: puerta — «пуэлта». В Лат. Америке о красивом чаще говорят <b>lindo</b>: ¡Qué lindo!",
+      pairs: [["pero", "perro"], ["caro", "carro"], ["coro", "corro"]], drill: ["perro", "Rosa", "grande", "bonito", "ciudad"] },
+    g: { t: "Прилагательные: род, число и место после слова",
+      html: "<p>Испанское прилагательное «подстраивается» под существительное — как в русском: <i>высок<b>ий</b> брат, высок<b>ая</b> сестра</i>.</p>" +
+        "<table><tr><th>Окончание</th><th>Мужской</th><th>Женский</th><th>Множественное</th></tr>" +
+        "<tr><td>-o / -a</td><td>alt<b>o</b></td><td>alt<b>a</b></td><td>alt<b>os</b> / alt<b>as</b></td></tr>" +
+        "<tr><td>-e</td><td colspan='2'>grande, inteligente (одна форма)</td><td>grande<b>s</b></td></tr>" +
+        "<tr><td>согласная</td><td colspan='2'>joven, azul (одна форма)</td><td>jóven<b>es</b>, azul<b>es</b></td></tr></table>" +
+        "<div class='why'><b>Где ставить?</b> Обычно <b>после</b> существительного: <i>una ciudad grande, un chico simpático</i>. Перед словом ставят только несколько частых: <i>buen día, gran ciudad</i> — их пока достаточно узнавать.</div>" +
+        "<div class='why'><b>ser или estar?</b> Какой человек или место по сути — <b>ser</b>: <i>Ana es alta, Madrid es grande</i>. Как он себя чувствует сейчас — <b>estar</b> (уровень 3): <i>Ana está cansada</i>.</div>" +
+        "<p class='brk'><b>muy</b> — «очень» — никогда не меняется: <i>muy alto, muy alta, muy altos</i>. Вопрос «какой?» — <b>¿Cómo es…?</b>: <i>¿Cómo es tu ciudad?</i></p>",
+      tasks: [
+        ["c", "Mi hermana es ___.", "alta|alto|altos", 0, "hermana — женский род → <b>alta</b>."],
+        ["c", "Mis amigos son ___.", "simpáticos|simpático|simpáticas", 0, "amigos — мужской, множественное → <b>simpáticos</b>."],
+        ["c", "Es una ciudad ___.", "grande|granda|grandes", 0, "На -e одна форма для обоих родов: <b>grande</b>."],
+        ["c", "Las chicas son ___.", "inteligentes|inteligente|inteligentas", 0, "Множественное от inteligente → <b>+s</b>."],
+        ["c", "Mis profesores son ___.", "jóvenes|jóvens|jovenos", 0, "На согласную → <b>+es</b>: jóvenes (ударение сохраняется, поэтому появляется ´)."],
+        ["c", "Где обычно стоит прилагательное?", "после существительного|перед существительным|в конце предложения", 0, "<i>un chico simpático</i> — после."],
+        ["c", "¿Cómo ___ tu ciudad?", "es|está|son", 0, "Какой город по сути → <b>ser</b>: es."],
+        ["t", "Мой город маленький и красивый.", "Mi ciudad es pequeña y bonita.|Mi ciudad es pequeña y linda.", "ciudad — женский род: pequeñ<b>a</b>, bonit<b>a</b>."],
+        ["t", "Он очень умный.", "Es muy inteligente.|Él es muy inteligente.", "muy + inteligente; ser — черта характера."],
+        ["b", "Mi profesora es joven y muy simpática.", "Моя преподавательница молодая и очень приятная.", "joven одна форма, simpátic<b>a</b> — женский род."]
+      ] },
+    d: { t: "Какой у тебя друг?",
+      l: [["A", "¿Quién es el chico de la foto?", "Кто этот парень на фото?"], ["B", "Es mi amigo Pablo. Es de Sevilla.", "Это мой друг Пабло. Он из Севильи."], ["A", "¿Cómo es?", "Какой он?"],
+        ["B", "Es alto, inteligente y muy simpático.", "Высокий, умный и очень приятный."], ["A", "¿Y cómo es Sevilla?", "А какая Севилья?"], ["B", "No es muy grande, pero es muy bonita.", "Не очень большая, но очень красивая."]],
+      q: [["Откуда Пабло?", "Из Севильи|Из Мадрида|Из Мексики", 0, "Es de Sevilla."], ["Какой Пабло?", "Высокий, умный и приятный|Невысокий и молодой|Высокий и уставший", 0, "alto, inteligente y muy simpático."], ["Какая Севилья?", "Не очень большая, но красивая|Очень большая|Маленькая и некрасивая", 0, "No es muy grande, pero es muy bonita."]] },
+    s: [["Mi amiga es alta y simpática.", "Моя подруга высокая и приятная."], ["Es una ciudad grande y bonita.", "Это большой и красивый город.", "Es una ciudad grande y linda."], ["¿Cómo es tu profesor?", "Какой у тебя преподаватель?"]]
+  });
+
+  A.push({ id: 7, world: 2, en: "Hay y está", ru: "Hay и está: что где находится", topic: "Город и район",
+    goal: "Рассказать, что есть в вашем районе, и объяснить, где находится конкретное место.",
+    w: [
+      ["hay", "ai̯", "", "есть, имеется (о существовании)", "Hay un banco cerca.", "Рядом есть банк."],
+      ["el banco", "el ˈbaŋko", "", "банк; скамейка", "El banco está en la plaza.", "Банк на площади."],
+      ["la farmacia", "la faɾˈmaθja", "la faɾˈmasja", "аптека", "¿Hay una farmacia por aquí?", "Здесь поблизости есть аптека?"],
+      ["el supermercado", "el supeɾmeɾˈkaðo", "", "супермаркет", "El supermercado está al lado del banco.", "Супермаркет рядом с банком."],
+      ["la calle", "la ˈkaʝe", "", "улица", "Vivo en la calle Mayor.", "Я живу на улице Майор."],
+      ["cerca de", "ˈθeɾka ðe", "ˈseɾka ðe", "рядом с, недалеко от", "La parada está cerca de mi casa.", "Остановка недалеко от моего дома."],
+      ["lejos de", "ˈlexos ðe", "", "далеко от", "El aeropuerto está lejos de la ciudad.", "Аэропорт далеко от города."],
+      ["al lado de", "al ˈlaðo ðe", "", "рядом с, возле", "La farmacia está al lado del café.", "Аптека рядом с кафе."],
+      ["enfrente de", "emˈfɾente ðe", "", "напротив", "El parque está enfrente de la escuela.", "Парк напротив школы."],
+      ["entre", "ˈentɾe", "", "между", "El banco está entre la farmacia y el café.", "Банк между аптекой и кафе."]
+    ],
+    p: { t: "B и V: один и тот же звук", ipa: "/b/ /β/",
+      html: "<p>В испанском <b>b</b> и <b>v</b> читаются <b>одинаково</b>. Разница только в положении в слове:</p>" +
+        "<p>В начале фразы и после <b>m, n</b> — <b>/b/</b>, как русское «б»: <i>banco, vivo (в начале), un vaso</i>. " + say("banco") + " " + say("vaso") + "</p>" +
+        "<p>Между гласными — <b>/β/</b>: губы почти смыкаются, но не до конца, получается мягкое «б-в». <i>Cuba, la villa, uva</i>. " + say("Cuba") + " " + say("uva") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> не нужно гадать, как читать: <b>vaca</b> и <b>baca</b>, <b>vello</b> и <b>bello</b> звучат одинаково. А вот при письме b и v различают слова — их запоминают вместе со словом.</div>",
+      ukus: "b и v звучат одинаково и в Испании, и в Лат. Америке. Слова бывают разные: «квартал» — barrio везде, а «многоэтажка» в Испании — bloque, в Мексике — edificio.",
+      pairs: [["vaca", "baca"], ["bello", "vello"], ["tubo", "tuvo"]], drill: ["banco", "Cuba", "uva", "vivo", "nuevo"] },
+    g: { t: "Hay или está; предлоги места; de + el = del",
+      html: "<p>Оба слова отвечают на «где?», но работают по-разному.</p>" +
+        "<table><tr><th></th><th>hay</th><th>está / están</th></tr>" +
+        "<tr><td>Когда</td><td>сообщаем, что что-то <b>есть</b> (новая информация)</td><td>говорим, <b>где находится</b> известная вещь</td></tr>" +
+        "<tr><td>После него</td><td>un / una / dos / mucho… или без артикля</td><td>el / la / mi / имя</td></tr>" +
+        "<tr><td>Пример</td><td><i>Hay una farmacia en mi calle.</i></td><td><i>La farmacia está en mi calle.</i></td></tr></table>" +
+        "<div class='why'><b>Почему так?</b> <b>Hay</b> — «имеется»: слушатель ещё не знает об этой аптеке. <b>Está</b> — аптека уже известна, вопрос только в месте. Поэтому <i>Hay la farmacia</i> — ошибка. <b>Hay</b> не меняется: <i>hay un banco, hay dos bancos</i>.</div>" +
+        "<h3>Предлоги места</h3><p><b>cerca de</b> (рядом), <b>lejos de</b> (далеко), <b>al lado de</b> (возле), <b>enfrente de</b> (напротив), <b>entre … y …</b> (между), <b>en</b> (в, на).</p>" +
+        "<p class='brk'><b>de + el = del</b>: <i>al lado <b>del</b> banco</i> (не de el). С la, los, las не сливается: <i>cerca de la plaza</i>.</p>",
+      tasks: [
+        ["c", "En mi calle ___ un supermercado.", "hay|está|es", 0, "Сообщаем, что он есть (un) → <b>hay</b>."],
+        ["c", "El supermercado ___ en mi calle.", "está|hay|es", 0, "Известный (el) супермаркет и его место → <b>está</b>."],
+        ["c", "___ dos farmacias en el centro.", "Hay|Están|Son", 0, "Hay не меняется во множественном."],
+        ["c", "La farmacia está al lado ___ banco.", "del|de el|de la", 0, "de + el = <b>del</b>."],
+        ["c", "El parque está cerca ___ la escuela.", "de|del|en", 0, "С la не сливается: cerca <b>de</b> la."],
+        ["c", "«Напротив» —", "enfrente de|al lado de|entre", 0, "<b>enfrente de</b> — напротив."],
+        ["c", "¿Dónde ___ las llaves?", "están|hay|está", 0, "Известные ключи (las) → están."],
+        ["t", "Здесь поблизости есть аптека?", "¿Hay una farmacia por aquí?|Hay una farmacia por aquí|¿Hay una farmacia cerca?|Hay una farmacia cerca", "Спрашиваем, есть ли вообще → hay + una."],
+        ["t", "Банк между аптекой и кафе.", "El banco está entre la farmacia y el café.", "Известный банк → está; entre … y …"],
+        ["b", "Mi casa está lejos del centro.", "Мой дом далеко от центра.", "lejos de + el = lejos <b>del</b>."]
+      ] },
+    d: { t: "Где здесь аптека?",
+      l: [["A", "Perdone, ¿hay una farmacia por aquí?", "Извините, здесь поблизости есть аптека?"], ["B", "Sí, hay una en la calle Mayor.", "Да, есть на улице Майор."], ["A", "¿Está lejos?", "Это далеко?"],
+        ["B", "No, está muy cerca. Está al lado del banco, enfrente del parque.", "Нет, совсем рядом. Возле банка, напротив парка."], ["A", "¿Y hay un supermercado también?", "А супермаркет тоже есть?"], ["B", "Sí, entre la farmacia y el café.", "Да, между аптекой и кафе."]],
+      q: [["Где аптека?", "На улице Майор, возле банка|Далеко от центра|В супермаркете", 0, "en la calle Mayor… al lado del banco."], ["Что напротив аптеки?", "Парк|Кафе|Банк", 0, "enfrente del parque."], ["Где супермаркет?", "Между аптекой и кафе|Возле парка|Далеко", 0, "entre la farmacia y el café."]] },
+    s: [["Hay un banco en mi calle.", "На моей улице есть банк."], ["La farmacia está al lado del supermercado.", "Аптека рядом с супермаркетом."], ["¿Hay un café cerca de aquí?", "Здесь рядом есть кафе?", "¿Hay un café por aquí?"]]
+  });
+
+  A.push({ id: 8, world: 2, en: "En el mercado", ru: "Покупки: quiero, ¿cuánto cuesta?, este и ese", topic: "Покупки",
+    goal: "Купить продукты на рынке: попросить нужное количество, узнать цену и выбрать «вот этот» или «тот».",
+    w: [
+      ["el mercado", "el meɾˈkaðo", "", "рынок", "Voy al mercado los sábados.", "Я хожу на рынок по субботам."],
+      ["el kilo", "el ˈkilo", "", "килограмм", "Un kilo de tomates, por favor.", "Килограмм помидоров, пожалуйста."],
+      ["el tomate", "el toˈmate", "", "помидор (в Мексике также jitomate)", "Los tomates son muy rojos.", "Помидоры очень красные."],
+      ["la patata", "la paˈtata", "", "картофель (в Лат. Америке — la papa)", "Quiero dos kilos de patatas.", "Мне два килограмма картошки."],
+      ["el pan", "el pan", "", "хлеб", "El pan está muy rico.", "Хлеб очень вкусный."],
+      ["el queso", "el ˈkeso", "", "сыр", "¿Cuánto cuesta este queso?", "Сколько стоит этот сыр?"],
+      ["la fruta", "la ˈfɾuta", "", "фрукты", "La fruta es muy fresca.", "Фрукты очень свежие."],
+      ["barato", "baˈɾato", "", "дешёвый", "Aquí la fruta es barata.", "Здесь фрукты дешёвые."],
+      ["caro", "ˈkaɾo", "", "дорогой (о цене)", "Ese queso es muy caro.", "Тот сыр очень дорогой."],
+      ["¿algo más?", "ˈalɣo mas", "", "что-нибудь ещё?", "—¿Algo más? —No, gracias.", "— Что-нибудь ещё? — Нет, спасибо."]
+    ],
+    p: { t: "G и J: «г» или «х»", ipa: "/x/ /ɡ/",
+      html: "<p><b>j</b> — всегда <b>/x/</b>, твёрдое «х»: <i>jamón, julio, ajo</i>. " + say("jamón") + "</p>" +
+        "<p><b>g перед e, i</b> — тоже <b>/x/</b>: <i>gente, girar</i>. " + say("gente") + "</p>" +
+        "<p><b>g перед a, o, u</b> и согласными — <b>/ɡ/</b>, как «г»: <i>gato, algo, grande</i>. " + say("gato") + " " + say("algo") + "</p>" +
+        "<p>Чтобы получить «ге», «ги», пишут <b>gue, gui</b> — u не читается: <i>guerra, guitarra</i>. " + say("guitarra") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> одна и та же буква читается по-разному: <b>gato</b> (кот) — «гато», а <b>gente</b> (люди) — «хенте». Ошибка меняет слово.</div>",
+      ukus: "в Испании j и ge, gi звучат с хрипотцой, глубоко в горле. В Лат. Америке и на Канарах — мягче, почти как английское h. Слова: patata — papa, zumo — jugo, melocotón — durazno.",
+      pairs: [["gota", "jota"], ["higo", "hijo"], ["mago", "majo"]], drill: ["jamón", "gente", "algo", "guitarra", "naranja"] },
+    g: { t: "Quiero…, ¿cuánto cuesta?, este и ese",
+      html: "<p>Чтобы купить, хватит трёх фраз: <b>Quiero…</b> (я хочу), <b>¿Cuánto cuesta…?</b> (сколько стоит) и <b>¿Algo más?</b> (что-нибудь ещё?).</p>" +
+        "<div class='why'><b>cuesta или cuestan?</b> Одна вещь — <b>cuesta</b>: <i>¿Cuánto cuesta el queso?</i> Несколько — <b>cuestan</b>: <i>¿Cuánto cuestan los tomates?</i> Количество без артикля: <i>un kilo <b>de</b> tomates, medio kilo de queso</i>.</div>" +
+        "<h3>Этот и тот</h3><table><tr><th></th><th>Мужской</th><th>Женский</th><th>Мн. м.</th><th>Мн. ж.</th></tr>" +
+        "<tr><td>этот (здесь, рядом со мной)</td><td>este</td><td>esta</td><td>estos</td><td>estas</td></tr>" +
+        "<tr><td>тот (рядом с вами)</td><td>ese</td><td>esa</td><td>esos</td><td>esas</td></tr></table>" +
+        "<p class='brk'>Вежливее, чем quiero, — <b>Quería…</b> или <b>¿Me pone…?</b> (Испания), <b>¿Me da…?</b> (везде): <i>¿Me da un kilo de tomates, por favor?</i></p>",
+      tasks: [
+        ["c", "¿Cuánto ___ los tomates?", "cuestan|cuesta|cuestas", 0, "Несколько (los tomates) → <b>cuestan</b>."],
+        ["c", "¿Cuánto ___ el pan?", "cuesta|cuestan|es", 0, "Одна вещь → <b>cuesta</b>."],
+        ["c", "Un kilo ___ patatas.", "de|del|los", 0, "Количество + <b>de</b> + слово без артикля."],
+        ["c", "___ queso (здесь, у меня в руке)", "Este|Esta|Ese", 0, "queso — мужской, рядом со мной → <b>este</b>."],
+        ["c", "___ manzanas (у вас, рядом с продавцом)", "Esas|Estas|Esos", 0, "manzanas — женский, мн., рядом с собеседником → <b>esas</b>."],
+        ["c", "«Дешёвый» —", "barato|caro|rico", 0, "<b>barato</b> — дешёвый, caro — дорогой."],
+        ["c", "La fruta es muy ___.", "barata|barato|baratos", 0, "fruta — женский род → <b>barata</b>."],
+        ["t", "Сколько стоит этот сыр?", "¿Cuánto cuesta este queso?|Cuánto cuesta este queso", "Одна вещь → cuesta; queso мужской → este."],
+        ["t", "Мне килограмм помидоров, пожалуйста.", "Un kilo de tomates, por favor.|Quiero un kilo de tomates, por favor.|¿Me da un kilo de tomates, por favor?|Me da un kilo de tomates, por favor", "un kilo de + tomates."],
+        ["b", "Esas patatas son baratas.", "Та картошка дешёвая.", "patatas — женский, мн. → esas, baratas."]
+      ] },
+    d: { t: "На рынке",
+      l: [["A", "Buenos días. ¿Cuánto cuestan los tomates?", "Доброе утро. Сколько стоят помидоры?"], ["B", "Dos euros el kilo.", "Два евро за килограмм."], ["A", "Quiero un kilo, por favor. ¿Y este queso?", "Мне килограмм, пожалуйста. А этот сыр?"],
+        ["B", "Ese es un poco caro: doce euros. Pero este es más barato, ocho euros.", "Тот немного дорогой: двенадцать евро. А этот дешевле, восемь."], ["A", "Pues este, medio kilo.", "Тогда этот, полкило."], ["B", "Muy bien. ¿Algo más?", "Хорошо. Что-нибудь ещё?"], ["A", "No, gracias. ¿Cuánto es?", "Нет, спасибо. Сколько с меня?"], ["B", "Seis euros.", "Шесть евро."]],
+      q: [["Сколько стоят помидоры?", "2 евро за кило|12 евро|8 евро за кило", 0, "Dos euros el kilo."], ["Какой сыр выбрала покупательница?", "Более дешёвый, за 8 евро|Дорогой, за 12 евро|Никакой", 0, "este es más barato, ocho euros."], ["Сколько она заплатила?", "6 евро|8 евро|12 евро", 0, "Seis euros: 2 за помидоры и 4 за полкило сыра."]] },
+    s: [["¿Cuánto cuestan las manzanas?", "Сколько стоят яблоки?"], ["Quiero un kilo de patatas.", "Мне килограмм картошки.", "Quiero un kilo de papas."], ["Este queso es muy caro.", "Этот сыр очень дорогой."]]
+  });
+
+  A.push({ id: 9, world: 2, en: "¿Qué, dónde, cuándo?", ru: "Вопросительные слова", topic: "Вопросы",
+    goal: "Задавать вопросы «что, кто, где, когда, как, почему, сколько» и понимать ответы.",
+    w: [
+      ["¿qué?", "ke", "", "что? какой?", "¿Qué es esto?", "Что это?"],
+      ["¿quién?", "kjen", "", "кто?", "¿Quién es tu profesor?", "Кто твой преподаватель?"],
+      ["¿dónde?", "ˈdonde", "", "где?", "¿Dónde vives?", "Где ты живёшь?"],
+      ["¿cuándo?", "ˈkwando", "", "когда?", "¿Cuándo es la clase?", "Когда занятие?"],
+      ["¿cómo?", "ˈkomo", "", "как? какой?", "¿Cómo se dice «книга» en español?", "Как сказать «книга» по-испански?"],
+      ["¿por qué?", "poɾ ˈke", "", "почему?", "¿Por qué estudias español?", "Почему ты учишь испанский?"],
+      ["porque", "ˈpoɾke", "", "потому что", "Porque quiero viajar.", "Потому что хочу путешествовать."],
+      ["¿cuánto?", "ˈkwanto", "", "сколько?", "¿Cuántos años tienes?", "Сколько тебе лет?"],
+      ["¿cuál?", "kwal", "", "какой? который? (из нескольких)", "¿Cuál es tu número?", "Какой у тебя номер?"],
+      ["vivir", "biˈβiɾ", "", "жить", "Vivo en Astana.", "Я живу в Астане."]
+    ],
+    p: { t: "Знак ´ в вопросах: qué и que", ipa: "´",
+      html: "<p>Вопросительные слова всегда пишутся со знаком <b>´</b> и произносятся с ударением: <b>qué, quién, dónde, cuándo, cómo, cuánto, cuál</b>.</p>" +
+        "<p>Те же слова без знака — служебные, безударные: <i>que</i> (что, который), <i>donde</i> (где — в середине фразы), <i>como</i> (как, словно; я ем).</p>" +
+        "<p>" + say("¿Qué quieres?") + " " + say("Creo que sí.") + " " + say("¿Cómo estás?") + " " + say("Como pan.") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> знак меняет смысл: <b>¿Cómo?</b> — «как?», а <b>como</b> — «я ем». <b>¿Por qué?</b> (почему, два слова, со знаком) — <b>porque</b> (потому что, одно слово, без знака).</div>",
+      ukus: "вопросительные слова одинаковые везде. В Лат. Америке вместо <b>¿Cómo?</b> («что-что?», когда не расслышали) часто говорят <b>¿Mande?</b> (Мексика) или <b>¿Qué?</b>. В Испании <b>¿Qué tal?</b> встречается чаще.",
+      pairs: [["¿cómo?", "como"], ["¿qué?", "que"], ["¿por qué?", "porque"]], drill: ["¿Dónde vives?", "¿Cuándo?", "¿Por qué?", "porque", "¿Cuál?"] },
+    g: { t: "Вопросительные слова: порядок и согласование",
+      html: "<p>Вопросительное слово ставят в начало, глагол — сразу после него, подлежащее — после глагола: <i>¿Dónde <b>vive</b> Ana?</i> (а не ¿Dónde Ana vive?).</p>" +
+        "<table><tr><th>Слово</th><th>Значение</th><th>Пример</th></tr>" +
+        "<tr><td>qué</td><td>что; какой</td><td>¿Qué estudias?</td></tr><tr><td>quién / quiénes</td><td>кто (один / несколько)</td><td>¿Quiénes son?</td></tr>" +
+        "<tr><td>dónde · adónde · de dónde</td><td>где · куда · откуда</td><td>¿De dónde eres?</td></tr><tr><td>cuándo</td><td>когда</td><td>¿Cuándo es la fiesta?</td></tr>" +
+        "<tr><td>cómo</td><td>как; какой</td><td>¿Cómo es tu casa?</td></tr><tr><td>cuánto / cuánta / cuántos / cuántas</td><td>сколько</td><td>¿Cuántas personas hay?</td></tr>" +
+        "<tr><td>cuál / cuáles</td><td>какой (из нескольких)</td><td>¿Cuál es tu nombre?</td></tr><tr><td>por qué</td><td>почему</td><td>¿Por qué no vienes?</td></tr></table>" +
+        "<div class='why'><b>cuánto меняется:</b> оно согласуется с существительным, как прилагательное: <i>¿cuánt<b>os</b> años?</i> (años — м. р., мн.), <i>¿cuánt<b>as</b> personas?</i></div>" +
+        "<div class='why'><b>qué или cuál с ser?</b> С <b>es / son</b> «какой твой…» — почти всегда <b>cuál</b>: <i>¿Cuál es tu teléfono?</i> <b>¿Qué es…?</b> — просьба дать определение: <i>¿Qué es un «churro»?</i></div>",
+      tasks: [
+        ["c", "¿___ vives? — En Almaty.", "Dónde|Cuándo|Quién", 0, "Ответ — место → <b>dónde</b>."],
+        ["c", "¿___ es tu cumpleaños? — En mayo.", "Cuándo|Dónde|Cómo", 0, "Ответ — время → <b>cuándo</b>."],
+        ["c", "¿___ años tienes?", "Cuántos|Cuántas|Cuánto", 0, "años — мужской, мн. → <b>cuántos</b>."],
+        ["c", "¿___ personas hay en la clase?", "Cuántas|Cuántos|Cuál", 0, "personas — женский, мн. → <b>cuántas</b>."],
+        ["c", "¿___ es tu número de teléfono?", "Cuál|Qué|Quién", 0, "«Какой твой…?» с es → <b>cuál</b>."],
+        ["c", "—¿Por qué estudias español? —___ quiero vivir en Madrid.", "Porque|Por qué|Que", 0, "«Потому что» — одно слово без знака: <b>porque</b>."],
+        ["c", "Правильный порядок:", "¿Dónde vive Ana?|¿Dónde Ana vive?|¿Ana dónde vive?", 0, "Вопросительное слово → глагол → подлежащее."],
+        ["t", "Кто твой преподаватель?", "¿Quién es tu profesor?|Quién es tu profesor|¿Quién es tu profesora?|Quién es tu profesora", "quién + es."],
+        ["t", "Откуда ты?", "¿De dónde eres?|De dónde eres", "«Откуда» — de dónde."],
+        ["b", "¿Cómo se dice «спасибо» en español?", "Как сказать «спасибо» по-испански?", "Полезная фраза на уроке: ¿Cómo se dice…?"]
+      ] },
+    d: { t: "Анкета на курсах",
+      l: [["A", "Hola. ¿Cómo te llamas?", "Привет. Как тебя зовут?"], ["B", "Me llamo Dana.", "Меня зовут Дана."], ["A", "¿De dónde eres y dónde vives?", "Откуда ты и где живёшь?"],
+        ["B", "Soy de Shymkent, pero vivo en Almaty.", "Я из Шымкента, но живу в Алматы."], ["A", "¿Por qué estudias español?", "Почему ты учишь испанский?"], ["B", "Porque quiero viajar a México.", "Потому что хочу поехать в Мексику."], ["A", "¿Y cuándo tienes tiempo para la clase?", "А когда у тебя есть время на занятие?"], ["B", "Los martes y los jueves.", "По вторникам и четвергам."]],
+      q: [["Где живёт Дана?", "В Алматы|В Шымкенте|В Мексике", 0, "vivo en Almaty."], ["Почему она учит испанский?", "Хочет поехать в Мексику|Для работы|У неё испанские друзья", 0, "Porque quiero viajar a México."], ["Когда у неё есть время?", "По вторникам и четвергам|Каждый день|По выходным", 0, "Los martes y los jueves."]] },
+    s: [["¿Dónde vives?", "Где ты живёшь?"], ["¿Por qué estudias español?", "Почему ты учишь испанский?"], ["¿Cuántos años tiene tu hermano?", "Сколько лет твоему брату?"]]
+  });
+
+  A.push({ id: 10, world: 2, en: "En la ciudad", ru: "Транспорт и дорога: ir a, en autobús, a pie", topic: "Город и транспорт",
+    goal: "Сказать, куда и на чём вы едете, и спросить или объяснить дорогу.",
+    w: [
+      ["ir", "iɾ", "", "идти, ехать", "Voy a la universidad.", "Я иду в университет."],
+      ["el autobús", "el au̯toˈβus", "", "автобус (в Мексике — el camión, в Аргентине — el colectivo)", "Voy en autobús.", "Я еду на автобусе."],
+      ["el metro", "el ˈmetɾo", "", "метро", "El metro es rápido.", "Метро быстрое."],
+      ["el coche", "el ˈkotʃe", "", "машина (в Лат. Америке — el carro или el auto)", "Mi padre va en coche.", "Мой папа ездит на машине."],
+      ["a pie", "a ˈpje", "", "пешком", "Voy a clase a pie.", "Я хожу на занятия пешком."],
+      ["la parada", "la paˈɾaða", "", "остановка", "La parada está enfrente.", "Остановка напротив."],
+      ["la estación", "la estaˈθjon", "la estaˈsjon", "станция, вокзал", "¿Dónde está la estación de tren?", "Где железнодорожный вокзал?"],
+      ["a la derecha", "a la ðeˈɾetʃa", "", "направо, справа", "El banco está a la derecha.", "Банк справа."],
+      ["a la izquierda", "a la iθˈkjeɾða", "a la isˈkjeɾða", "налево, слева", "Gira a la izquierda.", "Поверни налево."],
+      ["todo recto", "ˈtoðo ˈrekto", "", "прямо (в Лат. Америке — derecho)", "Sigue todo recto.", "Иди прямо."]
+    ],
+    p: { t: "Дифтонги: ie, ue, au", ipa: "/je/ /we/ /au̯/",
+      html: "<p>Две гласные рядом часто читаются <b>одним слогом</b> — это дифтонг. <b>i</b> и <b>u</b> рядом с другой гласной становятся короткими, как «й» и «ў».</p>" +
+        "<p><b>ie</b> — «йе»: <i>bien, pie, siete</i>. " + say("pie") + " " + say("bien") + "</p>" +
+        "<p><b>ue</b> — «уэ» одним слогом: <i>bueno, puerta, nueve</i>. " + say("bueno") + "</p>" +
+        "<p><b>au</b> — «ау»: <i>autobús, auto</i>. " + say("autobús") + "</p>" +
+        "<div class='why'><b>Почему важно:</b> если растянуть дифтонг на два слога, ударение «съедет»: <i>bue-no</i> (2 слога), а не «бу-э-но». Если на i или u стоит знак ´, дифтонга нет: <i>dí-a, Ma-rí-a</i>. Так различаются слова: <b>seria</b> (серьёзная, 2 слога) — <b>sería</b> (было бы, 3 слога).</div>",
+      ukus: "дифтонги звучат одинаково. А слова разные: coche — carro / auto, autobús — camión (Мексика), colectivo (Аргентина), guagua (Куба, Канары); todo recto — derecho.",
+      pairs: [["seria", "sería"], ["sabia", "sabía"], ["continuo", "continúo"]], drill: ["autobús", "bueno", "pie", "estación", "izquierda"] },
+    g: { t: "Глагол ir; a + el = al; en autobús, a pie",
+      html: "<table><tr><th>ir — идти, ехать</th><th></th></tr>" +
+        "<tr><td>yo <b>voy</b></td><td>nosotros <b>vamos</b></td></tr><tr><td>tú <b>vas</b></td><td>vosotros <b>vais</b> (Испания)</td></tr>" +
+        "<tr><td>él, ella, usted <b>va</b></td><td>ellos, ustedes <b>van</b></td></tr></table>" +
+        "<div class='why'><b>Почему такие формы?</b> ir — неправильный глагол, формы просто запоминаются. Хорошая новость: окончания -s, -mos, -n такие же, как у других глаголов.</div>" +
+        "<h3>Куда — a, на чём — en</h3><p>Куда: <b>ir a</b> + место: <i>Voy a la estación.</i> <b>a + el = al</b>: <i>Voy <b>al</b> mercado</i> (не a el).</p>" +
+        "<p>На чём: <b>en</b> + транспорт без артикля: <i>en autobús, en metro, en coche, en tren</i>. Пешком — <b>a pie</b>.</p>" +
+        "<h3>Как пройти?</h3><p><b>¿Cómo llego a…?</b> — Как добраться до…? Ответы: <i>Sigue todo recto</i> (иди прямо), <i>Gira a la derecha / a la izquierda</i> (поверни направо / налево). С usted: <i>Siga… Gire…</i></p>" +
+        "<p class='brk'><b>¿Adónde vas?</b> — Куда ты идёшь? (с движением), но <b>¿Dónde estás?</b> — Где ты? (место).</p>",
+      tasks: [
+        ["c", "Yo ___ a la universidad.", "voy|va|vas", 0, "yo → <b>voy</b>."],
+        ["c", "Nosotros ___ en metro.", "vamos|van|vais", 0, "nosotros → <b>vamos</b>."],
+        ["c", "Ellos ___ al cine.", "van|va|vamos", 0, "ellos → <b>van</b>."],
+        ["c", "Voy ___ mercado.", "al|a el|en el", 0, "a + el = <b>al</b>."],
+        ["c", "Voy a clase ___ autobús.", "en|a|al", 0, "Транспорт — <b>en</b> без артикля."],
+        ["c", "Пешком —", "a pie|en pie|al pie", 0, "Единственное исключение: <b>a pie</b>."],
+        ["c", "¿___ vas? — A la estación.", "Adónde|Dónde|Cuándo", 0, "Направление → <b>adónde</b> (куда)."],
+        ["t", "Я еду на работу на автобусе.", "Voy al trabajo en autobús.|Yo voy al trabajo en autobús.|Voy al trabajo en camión.|Voy al trabajo en colectivo.", "ir a + el = al trabajo; en autobús."],
+        ["t", "Иди прямо и поверни направо.", "Sigue todo recto y gira a la derecha.|Sigue derecho y gira a la derecha.", "sigue todo recto (Лат. Ам. — derecho), gira a la derecha."],
+        ["b", "¿Cómo llego a la estación?", "Как добраться до вокзала?", "¿Cómo llego a…? — главный вопрос туриста."]
+      ] },
+    d: { t: "Как добраться до вокзала?",
+      l: [["A", "Perdone, ¿cómo llego a la estación de tren?", "Извините, как добраться до вокзала?"], ["B", "¿A pie? Está un poco lejos.", "Пешком? Это немного далеко."], ["A", "¿Hay un autobús?", "А автобус есть?"],
+        ["B", "Sí, el autobús número cinco. La parada está ahí, a la izquierda.", "Да, пятый автобус. Остановка вон там, слева."], ["A", "¿Y en metro?", "А на метро?"], ["B", "También. Siga todo recto y gire a la derecha. El metro está al lado del banco.", "Тоже можно. Идите прямо и поверните направо. Метро рядом с банком."], ["A", "¡Muchas gracias!", "Большое спасибо!"]],
+      q: [["Далеко ли вокзал пешком?", "Немного далеко|Совсем рядом|Нельзя дойти", 0, "Está un poco lejos."], ["Какой автобус идёт к вокзалу?", "№ 5|№ 15|№ 50", 0, "el autobús número cinco."], ["Где метро?", "Рядом с банком|Слева от остановки|Напротив вокзала", 0, "El metro está al lado del banco."]] },
+    s: [["Voy a la universidad en metro.", "Я еду в университет на метро."], ["¿Cómo llego al centro?", "Как добраться до центра?"], ["La parada está a la derecha.", "Остановка справа."]]
+  });
+
   // ---------- Новая методика: задача урока, «я умею», ответы вслух, письмо ----------
   ES.v2 = {
     1: { task: "Поздороваться с новым человеком, представиться, спросить его имя и попрощаться.",
@@ -352,7 +596,27 @@ window.ES = window.ES || { lessons: [] };
     5: { task: "Рассказать, что у вас с собой, и найти потерянную вещь.",
       can: ["Могу назвать вещь с правильным артиклем: el, la, un, una", "Могу говорить о нескольких вещах: dos libros, tres llaves", "Могу спросить и ответить, где вещь: ¿Dónde está…? Está en…"],
       speak: [["¿Qué tienes en la mochila?", "Что у тебя в рюкзаке?", "Tengo un libro, dos cuadernos y una manzana."], ["¿Dónde está tu móvil?", "Где твой телефон?", "Está en la mochila."], ["¿Dónde están las llaves?", "Где ключи?", "Las llaves están en la mesa."]],
-      write: "Напишите, что лежит в вашем рюкзаке или сумке: 4–5 вещей с артиклями, в единственном и множественном числе, и где лежит телефон." }
+      write: "Напишите, что лежит в вашем рюкзаке или сумке: 4–5 вещей с артиклями, в единственном и множественном числе, и где лежит телефон." },
+    6: { task: "Описать друга и свой город так, чтобы собеседник их себе представил.",
+      can: ["Могу описать внешность и характер: alto, simpático, inteligente", "Могу согласовать прилагательное: alto — alta — altos", "Могу спросить: ¿Cómo es tu ciudad?"],
+      speak: [["¿Cómo es tu mejor amigo?", "Какой твой лучший друг?", "Es alto, simpático y muy inteligente."], ["¿Cómo es tu ciudad?", "Какой твой город?", "Es grande y muy bonita."], ["¿Tu profesora es joven?", "Твоя преподавательница молодая?", "Sí, es joven y simpática."]],
+      write: "Опишите лучшего друга или подругу и свой город: 4–5 предложений с прилагательными в правильном роде и числе." },
+    7: { task: "Рассказать, что есть в вашем районе, и объяснить, где находится аптека или банк.",
+      can: ["Могу сказать, что что-то есть: Hay un banco", "Могу сказать, где находится: Está al lado de…", "Могу использовать del: al lado del café"],
+      speak: [["¿Hay una farmacia cerca de tu casa?", "Рядом с твоим домом есть аптека?", "Sí, hay una al lado del supermercado."], ["¿Dónde está el banco?", "Где банк?", "Está enfrente del parque."], ["¿Qué hay en tu calle?", "Что есть на твоей улице?", "Hay un café, una farmacia y dos tiendas."]],
+      write: "Опишите свою улицу или район: что там есть (hay) и где что находится (está), 5–6 предложений." },
+    8: { task: "Купить на рынке три продукта, узнать цены и выбрать между «этим» и «тем».",
+      can: ["Могу попросить: Quiero un kilo de…, ¿Me da…?", "Могу спросить цену: ¿Cuánto cuesta / cuestan?", "Могу показать: este, esta, ese, esa"],
+      speak: [["¿Qué quiere?", "Что вы хотите?", "Un kilo de tomates, por favor."], ["¿Cuánto cuestan las manzanas?", "Сколько стоят яблоки?", "Cuestan dos euros el kilo."], ["¿Este queso o ese?", "Этот сыр или тот?", "Este, por favor. Es más barato."]],
+      write: "Напишите диалог на рынке: попросите три продукта с количеством, спросите цены и скажите, сколько всего." },
+    9: { task: "Взять у человека короткое интервью: имя, откуда, где живёт, почему учит язык.",
+      can: ["Могу задать вопросы: ¿qué?, ¿quién?, ¿dónde?, ¿cuándo?, ¿cómo?", "Могу спросить и ответить «почему»: ¿Por qué…? Porque…", "Могу согласовать cuánto: ¿cuántos años?, ¿cuántas personas?"],
+      speak: [["¿Dónde vives?", "Где ты живёшь?", "Vivo en Almaty."], ["¿Por qué estudias español?", "Почему ты учишь испанский?", "Porque quiero viajar a España."], ["¿Cuántas personas hay en tu familia?", "Сколько человек в твоей семье?", "Hay cuatro personas."]],
+      write: "Напишите 6 вопросов для знакомства с новым одногруппником и ответьте на них сами." },
+    10: { task: "Рассказать, как вы добираетесь на учёбу, и объяснить туристу дорогу.",
+      can: ["Могу сказать, куда иду: Voy a la… / al…", "Могу сказать, на чём: en autobús, en metro, a pie", "Могу объяснить дорогу: todo recto, a la derecha, a la izquierda"],
+      speak: [["¿Cómo vas a la universidad?", "Как ты добираешься до университета?", "Voy en autobús."], ["¿Adónde vas?", "Куда ты идёшь?", "Voy al mercado."], ["¿Cómo llego a la estación?", "Как добраться до вокзала?", "Siga todo recto y gire a la derecha."]],
+      write: "Опишите свою дорогу от дома до учёбы или работы: на чём едете, где выходите, куда поворачиваете." }
   };
 
   // ---------- Разговорная речь и сленг: [фраза, значение, пример, регион uk=Испания / us=Лат. Америка / "" — везде] ----------
@@ -506,10 +770,11 @@ window.ES = window.ES || { lessons: [] };
 
 /* ==== placement-es ==== */
 /* Входной тест: испанский. [навык, этап, вариант, вопрос, "верный|…", тема, озвучка]
-   Пока один этап — уровни 1–5. Новые этапы добавятся вместе с новыми уровнями. */
+   Этапы: уровни 1–5 и 6–10. Новые этапы добавятся вместе с новыми уровнями. */
 window.PLACE_ES = {
   stages: [
-    { name: "Основы (уровни 1–5)", label: "A1 (начало)", from: 1, to: 5 }
+    { name: "Основы (уровни 1–5)", label: "A1 (начало)", from: 1, to: 5 },
+    { name: "Город и люди (уровни 6–10)", label: "A1 (уверенно)", from: 6, to: 10 }
   ],
   zeroLabel: "с нуля",
   bank: [
@@ -534,7 +799,29 @@ window.PLACE_ES = {
     ["g", 0, 1, "<span lang='es'>dos ___</span>", "libros|libro|libroes|los libro", "множественное число"],
     ["r", 0, 1, "<p lang='es'>El móvil no está en la mochila. Está en la mesa, al lado del ordenador.</p>Где телефон?", "на столе|в рюкзаке|в кармане|не сказано", "где вещь"],
     ["l", 0, 1, "", "Сколько стоит?|Сколько тебе лет?|Где это?|Как тебя зовут?", "покупки", "¿Cuánto cuesta?"],
-    ["l", 0, 1, "", "Я очень устал.|Я очень доволен.|Я не занят.|Я из Мадрида.", "состояние", "Estoy muy cansado."]
+    ["l", 0, 1, "", "Я очень устал.|Я очень доволен.|Я не занят.|Я из Мадрида.", "состояние", "Estoy muy cansado."],
+    // Этап 2: уровни 6–10 · вариант A
+    ["v", 1, 0, "Что значит <b lang='es'>barato</b>?", "дешёвый|дорогой|вкусный|свежий", "покупки"],
+    ["v", 1, 0, "Что значит <b lang='es'>a la izquierda</b>?", "налево|направо|прямо|напротив", "дорога"],
+    ["g", 1, 0, "<span lang='es'>Mis amigas son muy ___.</span>", "simpáticas|simpáticos|simpática|simpático", "прилагательные"],
+    ["g", 1, 0, "<span lang='es'>En mi calle ___ una farmacia.</span>", "hay|está|es|son", "hay и está"],
+    ["g", 1, 0, "<span lang='es'>¿Cuánto ___ los tomates?</span>", "cuestan|cuesta|cuestas|es", "покупки"],
+    ["g", 1, 0, "<span lang='es'>Voy ___ mercado.</span>", "al|a el|en el|del", "ir a"],
+    ["g", 1, 0, "<span lang='es'>¿___ años tienes?</span>", "Cuántos|Cuántas|Cuál|Qué", "вопросы"],
+    ["r", 1, 0, "<p lang='es'>La farmacia está entre el banco y el café, enfrente del parque.</p>Что напротив аптеки?", "парк|банк|кафе|не сказано", "где что"],
+    ["l", 1, 0, "", "Как добраться до вокзала?|Где остановка?|Сколько стоит билет?|Куда ты идёшь?", "дорога", "¿Cómo llego a la estación?"],
+    ["l", 1, 0, "", "Он высокий и очень приятный.|Он низкий и умный.|Она высокая и молодая.|Он очень уставший.", "описание", "Es alto y muy simpático."],
+    // Этап 2 · вариант B
+    ["v", 1, 1, "Что значит <b lang='es'>la ciudad</b>?", "город|улица|площадь|деревня", "город"],
+    ["v", 1, 1, "Что значит <b lang='es'>porque</b>?", "потому что|почему|который|когда", "вопросы"],
+    ["g", 1, 1, "<span lang='es'>Es una ciudad ___.</span>", "grande|granda|grandes|grando", "прилагательные"],
+    ["g", 1, 1, "<span lang='es'>El banco ___ al lado del café.</span>", "está|hay|es|están", "hay и está"],
+    ["g", 1, 1, "<span lang='es'>___ manzanas (рядом с продавцом)</span>", "Esas|Estas|Esos|Ese", "этот и тот"],
+    ["g", 1, 1, "<span lang='es'>Nosotros ___ en metro.</span>", "vamos|van|vais|voy", "ir"],
+    ["g", 1, 1, "<span lang='es'>¿___ es tu número de teléfono?</span>", "Cuál|Qué|Quién|Cómo", "вопросы"],
+    ["r", 1, 1, "<p lang='es'>El queso cuesta ocho euros. Los tomates cuestan dos euros el kilo.</p>Сколько стоит килограмм помидоров?", "2 евро|8 евро|10 евро|не сказано", "покупки"],
+    ["l", 1, 1, "", "Здесь поблизости есть аптека?|Где банк?|Аптека далеко?|Я иду в аптеку.", "город", "¿Hay una farmacia por aquí?"],
+    ["l", 1, 1, "", "Почему ты учишь испанский?|Где ты учишь испанский?|Когда у тебя испанский?|Ты учишь испанский?", "вопросы", "¿Por qué estudias español?"]
   ]
 };
 
