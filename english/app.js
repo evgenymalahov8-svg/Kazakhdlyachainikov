@@ -139,10 +139,15 @@
     var u = new SpeechSynthesisUtterance(text);
     var v = voiceFor(acc || settings.accent);
     u.lang = (acc || settings.accent) === "us" ? "en-US" : "en-GB";
-    if (v) u.voice = v;
+    if (v) { try { u.voice = v; } catch (e) {} } else noVoiceHelp();
     u.rate = rate || settings.rate;
+    u.onerror = function (e) { if (e && e.error && e.error !== "interrupted" && e.error !== "canceled") noVoiceHelp(true); };
     synth.speak(u);
   }
+  // На устройстве нет голоса для языка курса: объясняем, как его установить (один раз за визит)
+  var NOVOICE_SHOWN = false;
+  function noVoiceText() { return "На этом устройстве нет голоса для этого языка, поэтому звука может не быть. iPhone/iPad: Настройки → Универсальный доступ → Устный контент → Голоса — скачайте нужный язык. Android: Настройки → Язык и ввод (или Система) → Синтез речи → Google → Установить голосовые данные. Потом перезапустите браузер."; }
+  function noVoiceHelp(force) { loadVoices(); if (NOVOICE_SHOWN || (!force && !voices.length)) return; NOVOICE_SHOWN = true; toast(noVoiceText(), 9000); }
   function speakLines(lines, acc) {
     var A = acc || settings.accent;
     if (lines.some(function (l) { return recSrc(l[1], A, true); })) {
@@ -152,7 +157,7 @@
         var l = lines[i++];
         if (playRec(l[1], A, true, next, next)) return;
         if (!synth) return next();
-        var u = new SpeechSynthesisUtterance(l[1]); u.lang = A === "us" ? "en-US" : "en-GB"; var v = voiceFor(A); if (v) u.voice = v; u.rate = settings.rate; u.pitch = l[0] === "B" ? 0.85 : 1.15; u.onend = next; u.onerror = next; synth.speak(u);
+        var u = new SpeechSynthesisUtterance(l[1]); u.lang = A === "us" ? "en-US" : "en-GB"; var v = voiceFor(A); if (v) { try { u.voice = v; } catch (e) {} } u.rate = settings.rate; u.pitch = l[0] === "B" ? 0.85 : 1.15; u.onend = next; u.onerror = next; synth.speak(u);
       };
       try { if (synth) synth.cancel(); } catch (e) {}
       next(); return;
@@ -163,7 +168,7 @@
     lines.forEach(function (l, i) {
       var u = new SpeechSynthesisUtterance(l[1]);
       u.lang = (acc || settings.accent) === "us" ? "en-US" : "en-GB";
-      if (vs[0]) u.voice = vs[0];
+      if (vs[0]) { try { u.voice = vs[0]; } catch (e) {} }
       u.rate = settings.rate; u.pitch = l[0] === "B" ? 0.85 : 1.15;
       synth.speak(u);
     });
@@ -1174,7 +1179,7 @@
       var p0 = el("div", "rule"); p0.innerHTML = D.desc; c.appendChild(p0);
       var r = el("div", "row"); r.appendChild(btn("▶ Послушать", "small", function () { speak(D.sample, D.id); }));
       (D.words || []).forEach(function (w) { r.appendChild(playBtn(w, D.id, "▶ " + w)); }); c.appendChild(r);
-      var vn = el("p", "notice-small"); loadVoices(); setTimeout(function () { loadVoices(); vn.textContent = !synth ? "" : hasEnVoice(D.id) ? "Голос для этого варианта на устройстве есть." : "На этом устройстве нет голоса для этого варианта — прозвучит другой. Записи диктора будут в нужном варианте."; }, 400); c.appendChild(vn);
+      var vn = el("p", "notice-small"); loadVoices(); var vt = function () { loadVoices(); vn.textContent = !synth ? "В этом браузере нет озвучки." : !voices.length ? "" : hasEnVoice(D.id) ? "Голос для этого варианта на устройстве есть." : voiceFor(D.id) ? "Голоса именно этого варианта нет — прозвучит другой голос этого языка. Записи диктора будут в нужном варианте." : noVoiceText(); }; setTimeout(vt, 400); setTimeout(vt, 1500); c.appendChild(vn);
       c.appendChild(btn(settings.dialect === D.id ? "✓ Выбрано" : "► Учить " + D.short, "primary", function () {
         settings.dialect = D.id; settings.accent = D.id; saveAll(); toast("Вариант: " + D.name + ". Изменить можно в «Профиле».");
         if (first) { if (back && back !== "dialect") { if (location.hash.slice(1) === back) route(); else location.hash = "#" + back; } else { location.hash = "#home"; if (location.hash === "#home") route(); } }
