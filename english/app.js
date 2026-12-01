@@ -40,8 +40,12 @@
     var n = 0; while (n < TOTAL && prog.passed[n + 1]) n++;
     prog.done = n;
     save(K.prog, prog); save(K.srs, srs); save(K.set, settings); save(K.miss, miss);
-    hud();
+    diaClass(); hud();
   }
+  // Оформление по выбранному варианту языка: body.dia-uk / body.dia-us (картинки — в style.css курса)
+  function diaClass() { [document.documentElement, document.body].forEach(function (b) { if (!b) return; b.classList.toggle("dia-us", settings.accent === "us"); b.classList.toggle("dia-uk", settings.accent !== "us"); }); }
+  function mascotFlag(def) { var D = (EN.dialects || []).filter(function (d) { return d.id === settings.accent; })[0]; return (D && D.flag) || def; }
+  diaClass();
   function CHECK() { return !!(window.LDCCheck && LDCCheck.on()); }
   function isOpen(id) { return id === 1 || CHECK() || !!prog.passed[id - 1] || !!prog.passed[id]; }
   function nextLevel() { for (var i = 1; i <= TOTAL; i++) if (!prog.passed[i]) return i; return TOTAL; }
@@ -337,7 +341,7 @@
     var nx = nextLevel(), allDone = prog.done >= TOTAL, name = (LDC.profile().name || "").trim();
     var head = el("div", "city-head"); pageHead(head, "Главная", "Ваша учебная панель: продолжить урок, прогресс, серия, очки и быстрые ссылки. Все уровни — на странице «Карта уровней»."); v.appendChild(head);
     var hero = card(null, "hero-card");
-    var pot = el("div"); pot.innerHTML = LDC.teapotSVG("en", "Чайник с британским флагом"); pot.firstChild.classList.add("mascot"); hero.appendChild(pot.firstChild);
+    var pot = el("div"); pot.innerHTML = LDC.teapotSVG(mascotFlag("en"), "Чайник с флагом"); pot.firstChild.classList.add("mascot"); hero.appendChild(pot.firstChild);
     var txt = el("div");
     var L0 = LESSONS[nx - 1];
     txt.appendChild(el("h3", null, allDone ? "Well done" + (name ? ", " + name : "") + "!" : prog.done === 0 && !Object.keys(prog.resume).length ? "Hello" + (name ? ", " + name : "") + "!" : "Welcome back" + (name ? ", " + name : "") + "!"));
