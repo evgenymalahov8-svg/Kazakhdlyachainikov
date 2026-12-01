@@ -348,7 +348,7 @@
     ol.appendChild(el("li", null, "<b>Каждый день:</b> 5–10 минут карточек, потом " + U[0] + " курса." + (g ? " " + GOALS[g.id].how : "") + (nextStage ? " После " + U[1] + " " + nextStage.to + " пройдите тест ещё раз — программа обновится." : "")));
     c.appendChild(ol);
     var r2 = el("div", "row pl-row");
-    r2.appendChild(btn(g ? "Изменить цель" : "Выбрать цель", "small", function () { var d2 = load(storeKey) || d; d2.editGoal = 1; save(storeKey, d2); if (location.hash === "#test") window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = "#test"; }));
+    r2.appendChild(btn(g ? "Изменить цель" : "Выбрать цель", "small", function () { var d2 = load(storeKey) || d; d2.editGoal = 1; save(storeKey, d2); if (location.hash === "#test") { var ev; try { ev = new Event("hashchange"); } catch (e) { ev = document.createEvent("Event"); ev.initEvent("hashchange", true, true); } window.dispatchEvent(ev); } else location.hash = "#test"; }));
     if (r && planLines(r, stages, unit || "уроки").length) r2.appendChild(btn(d.adaptOff ? "Включить сокращения по тесту" : "Учиться без сокращений", "small", function () { d.adaptOff = !d.adaptOff; save(storeKey, d); var nc = programCard(document.createElement("div"), storeKey, stages, unit); c.replaceWith(nc); }));
     r2.appendChild(btn(r ? "Пройти тест снова" : "Пройти тест", "small", function () { location.hash = "#test"; }));
     c.appendChild(r2);

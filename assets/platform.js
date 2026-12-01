@@ -5,6 +5,33 @@
 (function () {
   "use strict";
 
+  // ---------- Озвучка в Safari (iPhone, iPad, Mac) и Яндекс Браузере ----------
+  // 1) iOS не даёт говорить, пока пользователь ни разу не нажал на страницу: «будим» синтезатор беззвучной фразой при первом касании.
+  // 2) В Safari speak() сразу после cancel() иногда теряется: такой вызов откладываем на 120 мс.
+  // 3) После сворачивания вкладки синтезатор в Safari остаётся на паузе: снимаем её перед каждой фразой.
+  (function () {
+    var sy = window.speechSynthesis;
+    if (!sy || typeof SpeechSynthesisUtterance === "undefined" || sy.__ldc) return;
+    sy.__ldc = true;
+    var nSpeak = sy.speak.bind(sy), nCancel = sy.cancel.bind(sy), lastCancel = 0, queue = [], timer = null;
+    function flush() { timer = null; var q = queue; queue = []; q.forEach(function (u) { try { nSpeak(u); } catch (e) {} }); }
+    sy.cancel = function () { lastCancel = Date.now(); queue = []; if (timer) { clearTimeout(timer); timer = null; } try { nCancel(); } catch (e) {} };
+    sy.speak = function (u) {
+      try { if (sy.paused) sy.resume(); } catch (e) {}
+      var wait = 120 - (Date.now() - lastCancel);
+      if (wait > 0 || timer) { queue.push(u); if (!timer) timer = setTimeout(flush, Math.max(wait, 0)); } else nSpeak(u);
+    };
+    var unlocked = false;
+    function unlock() {
+      if (unlocked) return; unlocked = true;
+      try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.rate = 2; nSpeak(u); } catch (e) {}
+      try { sy.getVoices(); } catch (e) {}
+      document.removeEventListener("touchend", unlock, true); document.removeEventListener("click", unlock, true);
+    }
+    document.addEventListener("touchend", unlock, true); document.addEventListener("click", unlock, true);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) { try { nCancel(); } catch (e) {} } });
+  })();
+
   // ---------- Реестр языков ----------
   // status: "open" — курс есть; "soon" — карточка «скоро».
   var LANGS = [

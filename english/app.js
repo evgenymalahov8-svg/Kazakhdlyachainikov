@@ -133,7 +133,7 @@
     ttsSpeak(text, acc, rate);
   }
   function ttsSpeak(text, acc, rate) {
-    if (!synth) { toast("В этом браузере нет озвучки. Откройте сайт в Chrome, Edge или Safari."); return; }
+    if (!synth) { toast("В этом браузере нет озвучки. Откройте сайт в Safari, Chrome, Edge или Яндекс Браузере."); return; }
     loadVoices();
     synth.cancel();
     var u = new SpeechSynthesisUtterance(text);
@@ -187,7 +187,7 @@
         var pct = Math.round(best * 100);
         out.innerHTML = "Услышано: <b>" + esc(heard) + "</b> · совпадение " + pct + "% — " + (pct >= 85 ? "отлично!" : pct >= 60 ? "почти, послушайте ещё раз и повторите." : "попробуйте медленнее.");
       };
-      r.onerror = function (e) { out.textContent = e.error === "not-allowed" ? "Разрешите доступ к микрофону в браузере." : "Не получилось распознать. Попробуйте ещё раз."; };
+      r.onerror = function (e) { out.textContent = e.error === "not-allowed" ? "Разрешите доступ к микрофону в настройках браузера (в Safari: Настройки → Safari → Микрофон)." : e.error === "network" || e.error === "service-not-allowed" || e.error === "language-not-supported" ? "В этом браузере распознавание речи не работает (так бывает в Яндекс Браузере). Ответьте вслух сами и сравните с образцом или откройте сайт в Chrome или Safari." : e.error === "audio-capture" ? "Микрофон не найден." : "Не получилось распознать. Попробуйте ещё раз."; };
       r.onend = function () { b.disabled = false; b.classList.remove("listening"); };
       try { r.start(); } catch (e) { b.disabled = false; }
     });
@@ -635,7 +635,7 @@
         var rt = el("div", "row"); rt.appendChild(playBtn(st.listen, null, "▶ Послушать")); rt.appendChild(btn("Медленнее", "small", function () { speak(st.listen, null, 0.6); })); body.appendChild(rt);
         setTimeout(function () { speak(st.listen); }, 300);
       } else body.appendChild(el("h2", null, st.q));
-      var inp = el("input", "sess-input"); inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.lang = "en"; inp.placeholder = "Пишите по-английски…"; inp.setAttribute("aria-label", "Ваш ответ по-английски");
+      var inp = el("input", "sess-input"); inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.setAttribute("autocorrect", "off"); inp.spellcheck = false; inp.lang = "en"; inp.placeholder = "Пишите по-английски…"; inp.setAttribute("aria-label", "Ваш ответ по-английски");
       body.appendChild(inp);
       if (!st.boss && st.answers[0].split(" ").length === 1) body.appendChild(el("p", "notice-small", "Подсказка: " + st.answers[0].length + " букв, начинается на «" + st.answers[0][0] + "»"));
       var check = function () {
@@ -718,7 +718,7 @@
       body.appendChild(el("h2", null, st.title));
       body.appendChild(el("p", "notice-small", "Минимум " + st.minW + " слов и хотя бы " + st.minUse + " слова урока. Слова урока подсвечиваются, когда вы их используете."));
       var wc = el("div", "chips"); var wchips = st.words.map(function (w) { var c = el("span", "chip", w); c.lang = "en"; wc.appendChild(c); return c; }); body.appendChild(wc);
-      var ta = el("textarea", "sess-input"); ta.rows = 6; ta.lang = "en"; ta.spellcheck = false; ta.placeholder = "Пишите по-английски…"; ta.setAttribute("aria-label", "Ваш текст"); body.appendChild(ta);
+      var ta = el("textarea", "sess-input"); ta.setAttribute("autocorrect", "off"); ta.setAttribute("autocapitalize", "sentences"); ta.rows = 6; ta.lang = "en"; ta.spellcheck = false; ta.placeholder = "Пишите по-английски…"; ta.setAttribute("aria-label", "Ваш текст"); body.appendChild(ta);
       var cnt = el("p", "notice-small"); body.appendChild(cnt);
       var stat = function () {
         var text = ta.value.toLowerCase(), words = (ta.value.match(/[A-Za-z']+/g) || []).length, used = 0;
