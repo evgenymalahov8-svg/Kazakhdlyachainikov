@@ -375,9 +375,11 @@
     v.appendChild(g);
     if (window.LDCPlace && window.PLACE_EN) LDCPlace.planCard(v, "en_v1_place", PLACE_EN.stages, "уровни");
   }
+  var GOAL_IDS = {};
   function viewMap(v) {
     var nx = nextLevel();
     var head = el("div", "city-head"); pageHead(head, "Карта уровней", "Уровни 1–30 — основной курс до A2. Дальше — продолжение до B1: модули 1–2 (уровни 31–50) уже открыты, остальные появятся по очереди."); v.appendChild(head);
+    GOAL_IDS = {}; if (window.LDCPlace && LDCPlace.goalLessons) LDCPlace.goalLessons("en_v1_place").forEach(function (t) { GOAL_IDS[t[0]] = 1; });
     EN.worlds.forEach(function (W, wi) {
       var ls = LESSONS.filter(function (L) { return L.world === wi + 1; });
       var u = card(null, "unit w" + (wi + 1)); u.style.setProperty("--scn", "url(\"" + SCENERY[wi + 1] + "\")");
@@ -393,6 +395,7 @@
         b.appendChild(el("span", "lbl", L.en));
         if (passed) b.appendChild(el("span", "stars", "★★★".slice(0, prog.passed[L.id]) + "☆☆☆".slice(prog.passed[L.id])));
         else if (st !== "locked" && prog.resume[L.id]) b.appendChild(el("span", "node-badge", "начат"));
+        if (GOAL_IDS[L.id]) b.appendChild(el("span", "node-goal", "для цели"));
         b.addEventListener("click", function () { if (st === "locked") toast("Уровень " + L.id + " откроется после уровня " + (L.id - 1) + "."); else location.hash = "#level-" + L.id; });
         grid.appendChild(b);
       });
@@ -1475,6 +1478,10 @@
 
   // ---------- старт ----------
   (function () { var n = 0; while (n < TOTAL && prog.passed[n + 1]) n++; prog.done = n; })();
+  // Цель обучения и личная программа (общий модуль в assets/tools.js)
+  if (window.LDCPlace && LDCPlace.setup) LDCPlace.setup("en_v1_place", { unit: "уровень", total: TOTAL, lessonMin: EN.lessonMin || 35, totalLabel: EN.totalLabel,
+    titles: EN.goalTitles || LESSONS.map(function (L) { return [L.id, L.en + " — " + L.ru, L.topic + " " + L.ru + " " + L.en]; }),
+    ready: function (id) { return !!LESSONS[id - 1]; }, done: function () { return prog.done; }, goals: EN.goals, order: EN.goalOrder });
   hud();
   route();
   if (LDC.arrive) LDC.arrive();

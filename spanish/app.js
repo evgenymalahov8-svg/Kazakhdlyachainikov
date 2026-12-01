@@ -378,9 +378,11 @@
     v.appendChild(g);
     if (window.LDCPlace && window.PLACE_ES) LDCPlace.planCard(v, "es_v1_place", PLACE_ES.stages, "уровни");
   }
+  var GOAL_IDS = {};
   function viewMap(v) {
     var nx = nextLevel();
     var head = el("div", "city-head"); pageHead(head, "Карта уровней", "Уровни 1–30 — основной курс до A1 в пяти мирах. Готовы уровни 1–" + TOTAL + ", остальные пишутся и откроются по очереди. Потом — продолжение до B1."); v.appendChild(head);
+    GOAL_IDS = {}; if (window.LDCPlace && LDCPlace.goalLessons) LDCPlace.goalLessons("es_v1_place").forEach(function (t) { GOAL_IDS[t[0]] = 1; });
     EN.worlds.forEach(function (W, wi) {
       var ls = LESSONS.filter(function (L) { return L.world === wi + 1; }), soon = (W.plan || []).filter(function (x) { return !LESSONS[x[0] - 1]; });
       var firstId = ls.length ? ls[0].id : soon[0][0], lastId = soon.length ? soon[soon.length - 1][0] : ls[ls.length - 1].id;
@@ -397,12 +399,13 @@
         b.appendChild(el("span", "lbl", L.en));
         if (passed) b.appendChild(el("span", "stars", "★★★".slice(0, prog.passed[L.id]) + "☆☆☆".slice(prog.passed[L.id])));
         else if (st !== "locked" && prog.resume[L.id]) b.appendChild(el("span", "node-badge", "начат"));
+        if (GOAL_IDS[L.id]) b.appendChild(el("span", "node-goal", "для цели"));
         b.addEventListener("click", function () { if (st === "locked") toast("Уровень " + L.id + " откроется после уровня " + (L.id - 1) + "."); else location.hash = "#level-" + L.id; });
         grid.appendChild(b);
       });
       soon.forEach(function (x) {
         var b = el("button", "node locked soon"); b.type = "button"; b.setAttribute("aria-label", "Уровень " + x[0] + ": " + x[1] + " (пишется)");
-        b.appendChild(el("span", "sq", String(x[0]))); b.appendChild(el("span", "lbl", x[1])); b.appendChild(el("span", "node-badge", "скоро"));
+        b.appendChild(el("span", "sq", String(x[0]))); b.appendChild(el("span", "lbl", x[1])); b.appendChild(el("span", "node-badge", "скоро")); if (GOAL_IDS[x[0]]) b.appendChild(el("span", "node-goal", "для цели"));
         b.addEventListener("click", function () { toast("Уровень " + x[0] + " ещё пишется и появится в следующих обновлениях."); });
         grid.appendChild(b);
       });
@@ -1486,6 +1489,10 @@
 
   // ---------- старт ----------
   (function () { var n = 0; while (n < TOTAL && prog.passed[n + 1]) n++; prog.done = n; })();
+  // Цель обучения и личная программа (общий модуль в assets/tools.js)
+  if (window.LDCPlace && LDCPlace.setup) LDCPlace.setup("es_v1_place", { unit: "уровень", total: EN.courseTotal || TOTAL, lessonMin: EN.lessonMin || 35, totalLabel: EN.totalLabel,
+    titles: EN.goalTitles || LESSONS.map(function (L) { return [L.id, L.en + " — " + L.ru, L.topic + " " + L.ru + " " + L.en]; }),
+    ready: function (id) { return !!LESSONS[id - 1]; }, done: function () { return prog.done; }, goals: EN.goals, order: EN.goalOrder });
   hud();
   route();
   if (LDC.arrive) LDC.arrive();

@@ -58,13 +58,15 @@
     function head(t, lead) { var h = el("h1", "h-pixel"); h.appendChild(el("span", "gold", t)); box.appendChild(h); if (lead) box.appendChild(el("p", "muted", lead)); }
 
     function intro() {
+      if (REG[KEY] && ((!data.goal && !data.goalSkip) || data.editGoal)) { if (data.editGoal) { delete data.editGoal; save(KEY, data); } goalPicker(KEY, box, function () { data = load(KEY) || data; intro(); }); return; }
       top(); head("Входной тест", "Узнайте, с какого урока начать. 15–20 минут: словарь, грамматика, чтение и аудирование. Задания идут от простого к сложному — если станет трудно, тест закончится сам.");
+      if (REG[KEY] && data.goal) { var gl = el("p", "notice-small pl-goal-line", "Ваша цель: <b>" + goalName(KEY, data.goal.id) + "</b> · " + data.goal.min + " мин в день. "); gl.appendChild(btn("Изменить", "small", function () { goalPicker(KEY, box, function () { data = load(KEY) || data; intro(); }); })); box.appendChild(gl); }
       var c = el("div", "card pl-card");
       c.appendChild(el("p", null, "<b>Как это устроено</b>"));
       c.appendChild(el("ul", "pl-list", "<li>Не угадывайте: если не знаете ответ, нажмите «Не знаю».</li><li>Новичку не нужно проходить весь тест — он остановится на вашем уровне.</li><li>В конце — уровень по каждому навыку, сильные стороны, пробелы и урок, с которого лучше начать.</li><li>Устную речь тест не проверяет, поэтому общий уровень — только ориентир.</li>" + (cfg.ttsNote ? "<li>" + cfg.ttsNote + "</li>" : "")));
       var r = el("div", "row pl-row");
       r.appendChild(btn(last ? "► Повторная проверка (другие задания)" : "► Начать тест", "primary", start));
-      r.appendChild(btn("Я совсем с нуля — к уроку 1", "", function () { data.zero = true; save(KEY, data); cfg.goLesson(1); }));
+      r.appendChild(btn("Я совсем с нуля — к уроку 1", "", function () { data = load(KEY) || data; data.zero = true; save(KEY, data); cfg.goLesson(1); }));
       c.appendChild(r); box.appendChild(c);
       if (last) { box.appendChild(el("h2", "pl-h2", "Последний результат")); box.appendChild(resultCard(last, data.attempts[data.attempts.length - 2])); }
     }
@@ -131,7 +133,7 @@
       var seen = {}; S.ans.forEach(function (x) { if (!x.ok && !seen[x.t]) { seen[x.t] = 1; res.gaps.push(x.t); } if (x.dk) res.dk++; });
       res.rec = res.passed >= stages.length ? stages[stages.length - 1].to + 1 : stages[res.passed].from;
       res.rec = Math.min(res.rec, cfg.total);
-      data.attempts.push(res); save(KEY, data); last = res;
+      data = load(KEY) || data; data.attempts = data.attempts || []; data.attempts.push(res); save(KEY, data); last = res;
       top(); head("Ваш результат", "Это ориентир, а не сертификат: тест не проверяет устную речь.");
       box.appendChild(resultCard(res, data.attempts[data.attempts.length - 2], true));
       if (window.LDCPlace && LDCPlace.planCard) LDCPlace.planCard(box, KEY, cfg.stages, cfg.unit);
@@ -216,6 +218,7 @@
     return out;
   }
   function planCard(box, storeKey, stages, unit) {
+    if (REG[storeKey]) return programCard(box, storeKey, stages, unit);
     var d = load(storeKey); if (!d || !d.attempts || !d.attempts.length) return null;
     var r = d.attempts[d.attempts.length - 1], lines = planLines(r, stages, unit || "уроки");
     var c = el("div", "card pl-card");
@@ -228,7 +231,132 @@
     var r2 = el("div", "row pl-row"); r2.appendChild(b); r2.appendChild(btn("Пройти тест снова", "", function () { location.hash = "#test"; })); c.appendChild(r2);
     box.appendChild(c); return c;
   }
-  window.LDCPlace = { mount: mount, shuffle: shuffle, adapt: adapt, planCard: planCard, stageOf: stageOf };
+
+  // ---------- Цель обучения и личная программа ----------
+  // Курс регистрирует себя: LDCPlace.setup(storeKey, { unit, total, lessonMin, titles: [[id, "тема"]], done(), ready(id), goals: { id: { extra: [[hash, текст]], hint } }, order: [id…] })
+  var REG = {};
+  var GOALS = {
+    travel: { name: "Путешествия", hint: "Поездки: транспорт, гостиница, кафе, покупки, дорога",
+      kw: ["путеш", "поездк", "город", "транспорт", "аэропорт", "гостин", "отел", "дорог", "направл", "кафе", "ресторан", "еда", "покуп", "магазин", "рынок", "цен", "погод", "вокзал", "ситуац", "куда", "travel", "viaje", "ciudad", "mercado", "café"],
+      how: "Учите фразы целиком и больше слушайте: в поездке важнее понять и ответить, чем писать без ошибок." },
+    study: { name: "Учёба", hint: "Университет, занятия, общение с преподавателями и одногруппниками",
+      kw: ["учёб", "учеб", "университет", "студент", "урок", "школ", "время", "расписан", "дни недели", "вопрос", "откуда", "знакомств", "estudiante", "hora"],
+      how: "Каждый день пишите 3–5 предложений: на учёбе нужны и письмо, и устная речь. Делайте все домашние задания." },
+    work: { name: "Работа", hint: "Коллеги, встречи, переписка, звонки",
+      kw: ["работ", "профес", "офис", "встреч", "расписан", "письм", "делов", "коллег", "задач", "время", "планы", "quedamos", "tengo que"],
+      how: "Отдельно учите вежливые формы и фразы для писем: на работе они важнее сленга." },
+    life: { name: "Жизнь в стране", hint: "Переезд: магазин, врач, жильё, транспорт, документы",
+      kw: ["дом", "жиль", "квартир", "комнат", "врач", "здоров", "самочув", "тело", "аптек", "банк", "почт", "документ", "госучрежд", "магазин", "продукт", "рынок", "транспорт", "покуп", "распоряд", "мой день", "чей", "piso", "médico", "duele", "rutina"],
+      how: "Проходите «бытовые» уроки в первую очередь и сразу пробуйте фразы в жизни: в магазине, в транспорте, у врача." },
+    people: { name: "Общение и друзья", hint: "Знакомства, семья, разговоры, разговорная речь",
+      kw: ["знаком", "привет", "семь", "друз", "друг", "хобби", "увлеч", "чувств", "нрав", "gusta", "отношен", "люди", "описан", "какой", "о себе", "amigos", "familia", "cómo es"],
+      how: "Больше отвечайте вслух и загляните в раздел разговорной речи и сленга. Ошибки не страшны — главное говорить." },
+    exam: { name: "Экзамен или документы", hint: "Сертификат, вступительные, документы",
+      kw: ["грамматик", "прошедш", "итог", "вопрос", "будущ", "сравн", "финал", "final", "repaso"],
+      how: "Проходите все уроки по порядку, без сокращений, и делайте домашние задания на 80+: экзамен проверяет всю грамматику и письмо." },
+    self: { name: "Для себя", hint: "Фильмы, музыка, книги, хобби, развитие",
+      kw: ["хобби", "увлеч", "нрав", "gusta", "прошед", "истори", "времена года", "погод", "цвет", "описан", "досуг", "семь"],
+      how: "Учите в удобном темпе, но каждый день: 10 минут карточек и немного аудирования держат слова в памяти." }
+  };
+  var MINS = [15, 30, 45, 60];
+  function setup(storeKey, o) { REG[storeKey] = o; }
+  function goalName(storeKey, id) { return (GOALS[id] || {}).name || id; }
+  function goalOf(storeKey) { var d = load(storeKey); return d && d.goal ? d.goal : null; }
+  function goalHint(R, id) { return (R.goals && R.goals[id] && R.goals[id].hint) || GOALS[id].hint; }
+  function goalLessons(storeKey, n) {
+    var R = REG[storeKey], g = goalOf(storeKey); if (!R || !g || !GOALS[g.id] || g.id === "exam") return [];
+    var kw = GOALS[g.id].kw, out = [];
+    (R.titles || []).forEach(function (t) { var s = String(t[2] || t[1]).toLowerCase(); if (kw.some(function (k) { return s.indexOf(k) >= 0; })) out.push(t); });
+    return n ? out.slice(0, n) : out;
+  }
+  function goalPicker(storeKey, box, done) {
+    var R = REG[storeKey], d = load(storeKey) || { attempts: [] }, cur = d.goal || { id: null, min: 30 };
+    box.innerHTML = ""; window.scrollTo(0, 0);
+    var h = el("h1", "h-pixel"); h.appendChild(el("span", "gold", "Ваша цель")); box.appendChild(h);
+    box.appendChild(el("p", "muted", "Два коротких вопроса перед тестом на уровень. По ответам и результату теста курс составит личную программу: с какого урока начать, какие уроки важнее для вашей цели и сколько это займёт."));
+    var c = el("div", "card pl-card");
+    c.appendChild(el("p", null, "<b>1. Зачем вы учите язык?</b> Выберите главное."));
+    var g = el("div", "pl-goals"), gb = [];
+    (R.order || Object.keys(GOALS)).forEach(function (id) {
+      var b = btn("<b>" + GOALS[id].name + "</b><small>" + goalHint(R, id) + "</small>", "pl-goal" + (cur.id === id ? " on" : ""), function () { cur.id = id; gb.forEach(function (x) { x.classList.toggle("on", x === b); }); b.setAttribute("aria-pressed", "true"); upd(); });
+      b.setAttribute("aria-pressed", cur.id === id ? "true" : "false"); gb.push(b); g.appendChild(b);
+    });
+    c.appendChild(g);
+    c.appendChild(el("p", null, "<b>2. Сколько времени в день вы готовы заниматься?</b>"));
+    var m = el("div", "row pl-mins"), mb = [];
+    MINS.forEach(function (n) { var b = btn(n + " мин", "small" + (cur.min === n ? " primary" : ""), function () { cur.min = n; mb.forEach(function (x) { x.classList.toggle("primary", x === b); }); }); mb.push(b); m.appendChild(b); });
+    c.appendChild(m);
+    var r = el("div", "row pl-row"), go = btn("► Дальше: тест на уровень", "primary", function () { d = load(storeKey) || d; d.goal = { id: cur.id, min: cur.min, date: Date.now() }; delete d.goalSkip; save(storeKey, d); done(); });
+    function upd() { go.disabled = !cur.id; }
+    r.appendChild(go);
+    r.appendChild(btn("Пропустить", "", function () { d = load(storeKey) || d; d.goalSkip = 1; save(storeKey, d); done(); }));
+    c.appendChild(r); upd(); box.appendChild(c);
+  }
+  function plural(x, U) { x = Math.round(x * 2) / 2; if (x % 1) return U[1]; var a = x % 10, b = x % 100; return a === 1 && b !== 11 ? U[0] : a >= 2 && a <= 4 && (b < 12 || b > 14) ? U[1] : U[2]; }
+  function fmt(x) { return (Math.round(x * 2) / 2).toString().replace(".", ","); }
+  function programCard(box, storeKey, stages, unit) {
+    var R = REG[storeKey], d = load(storeKey) || { attempts: [] }, att = d.attempts || [], r = att[att.length - 1], g = d.goal;
+    var U = R.unit === "день" ? ["день", "дня", "дней", "дни"] : ["уровень", "уровня", "уровней", "уровни"];
+    var c = el("div", "card pl-card pl-program");
+    c.appendChild(el("h3", null, "Ваша программа"));
+    if (!g && !r) {
+      c.appendChild(el("p", null, "Ответьте, зачем вы учите язык, и пройдите короткий тест на уровень — курс составит личную программу: откуда начать, что важнее для вашей цели и сколько это займёт."));
+      var r0 = el("div", "row pl-row"); r0.appendChild(btn("► Цель и тест на уровень", "primary", function () { location.hash = "#test"; })); c.appendChild(r0);
+      box.appendChild(c); return c;
+    }
+    var done = R.done ? R.done() : 0, total = R.total, start = Math.max(done + 1, r ? r.rec || 1 : 1);
+    if (start > total) start = total;
+    var head = el("p", "pl-goal-line");
+    head.innerHTML = (g ? "<b>Цель:</b> " + goalName(storeKey, g.id) + " · " + g.min + " мин в день" : "<b>Цель не выбрана.</b>") + (r ? " · <b>уровень по тесту:</b> " + (r.passed ? stages[r.passed - 1].label : "с нуля") : " · <b>тест не пройден</b>");
+    c.appendChild(head);
+    var ol = el("ol", "pl-steps");
+    // Шаг 1 — старт
+    ol.appendChild(el("li", null, "<b>Старт:</b> " + U[0] + " " + start + (r && r.rec > 1 ? " — по результату теста (сначала короткая проверка базы)." : done ? " — следующий по курсу." : " — с самого начала.")));
+    // Шаг 2 — темп
+    var min = g ? g.min : 30, lpw = Math.max(0.5, min * 6 * 0.8 / (R.lessonMin || 40)), left = total - start + 1, weeks = Math.ceil(left / lpw);
+    var ready = R.ready ? (function () { var n = 0; for (var i = start; i <= total; i++) if (R.ready(i)) n++; return n; })() : left;
+    ol.appendChild(el("li", null, "<b>Темп:</b> " + min + " мин в день, 6 дней в неделю — примерно " + fmt(lpw) + " " + plural(lpw, U) + " в неделю. До конца " + (R.totalLabel || "основного курса") + " (" + total + " " + plural(total, U) + ") — около <b>" + weeks + " " + (weeks % 10 === 1 && weeks !== 11 ? "недели" : "недель") + "</b>." + (ready < left ? " Сейчас готово " + ready + " из " + left + " — остальные появятся по ходу." : "") + (R.lessonMin >= 60 && min < 45 ? " Один " + U[0] + " удобно делить на 2–3 подхода." : "")));
+    // Шаг 3 — уроки для цели
+    var gl = goalLessons(storeKey);
+    if (g && g.id === "exam") ol.appendChild(el("li", null, "<b>Главное для цели:</b> все " + U[3] + " подряд, без сокращений, и домашние задания на 80+."));
+    else if (gl.length) {
+      var li = el("li", null, "<b>Особенно важно для цели «" + goalName(storeKey, g.id) + "»:</b>");
+      var ul = el("ul", "pl-goal-ls");
+      gl.slice(0, 10).forEach(function (t) {
+        var st = t[0] <= done ? "✓ " : R.ready && !R.ready(t[0]) ? "○ " : "► ";
+        var a = el("li", t[0] <= done ? "on" : "", st + U[0].charAt(0).toUpperCase() + U[0].slice(1) + " " + t[0] + ": " + t[1] + (R.ready && !R.ready(t[0]) ? " <span class='notice-small'>(скоро)</span>" : ""));
+        ul.appendChild(a);
+      });
+      li.appendChild(ul);
+      li.appendChild(el("p", "notice-small", "Эти " + U[3] + " не пропускайте и повторяйте чаще. Остальные тоже нужны: в них грамматика, без которой не построить фразу."));
+      ol.appendChild(li);
+    }
+    // Шаг 4 — разделы курса по цели
+    var ex = g && R.goals && R.goals[g.id] && R.goals[g.id].extra;
+    if (ex && ex.length) {
+      var li2 = el("li", null, "<b>Дополнительно:</b> ");
+      ex.forEach(function (x, i) { var a = el("a", null, x[1]); a.href = x[0]; li2.appendChild(a); if (i < ex.length - 1) li2.appendChild(document.createTextNode(" · ")); });
+      ol.appendChild(li2);
+    }
+    // Шаг 5 — навыки по тесту
+    if (r) {
+      var lines = planLines(r, stages, unit || "уроки");
+      if (lines.length) { var li3 = el("li", null, "<b>По тесту курс подстроен под вас" + (d.adaptOff ? " (сейчас выключено)" : "") + ":</b>"); li3.appendChild(el("ul", "pl-list", lines.map(function (x) { return "<li>" + x + "</li>"; }).join(""))); ol.appendChild(li3); }
+    } else ol.appendChild(el("li", null, "<b>Тест на уровень:</b> пройдите его, чтобы не тратить время на то, что вы уже знаете. " + "<a href='#test'>Пройти тест</a>"));
+    // Шаг 6 — каждый день и проверка
+    var nextStage = stages.filter(function (s) { return s.to >= start; })[0];
+    ol.appendChild(el("li", null, "<b>Каждый день:</b> 5–10 минут карточек, потом " + U[0] + " курса." + (g ? " " + GOALS[g.id].how : "") + (nextStage ? " После " + U[1] + " " + nextStage.to + " пройдите тест ещё раз — программа обновится." : "")));
+    c.appendChild(ol);
+    var r2 = el("div", "row pl-row");
+    r2.appendChild(btn(g ? "Изменить цель" : "Выбрать цель", "small", function () { var d2 = load(storeKey) || d; d2.editGoal = 1; save(storeKey, d2); if (location.hash === "#test") window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = "#test"; }));
+    if (r && planLines(r, stages, unit || "уроки").length) r2.appendChild(btn(d.adaptOff ? "Включить сокращения по тесту" : "Учиться без сокращений", "small", function () { d.adaptOff = !d.adaptOff; save(storeKey, d); var nc = programCard(document.createElement("div"), storeKey, stages, unit); c.replaceWith(nc); }));
+    r2.appendChild(btn(r ? "Пройти тест снова" : "Пройти тест", "small", function () { location.hash = "#test"; }));
+    c.appendChild(r2);
+    box.appendChild(c); return c;
+  }
+  var pcss = ".pl-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 16px}.pl-goal{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;white-space:normal;line-height:1.25;min-height:76px}.pl-goal small{font-weight:500;font-size:12px;text-transform:none;letter-spacing:0;opacity:.8}.pl-goal.on{outline:3px solid currentColor;outline-offset:2px;filter:saturate(1.3)}.pl-goal.on b::before{content:'✓ '}.pl-mins{margin:6px 0 14px}.pl-steps{padding-left:20px;margin:8px 0}.pl-steps>li{margin:0 0 10px;line-height:1.45}.pl-goal-ls{list-style:none;padding-left:4px;margin:6px 0}.pl-goal-ls li{margin:3px 0}.pl-goal-ls li.on{opacity:.65}.pl-goal-line .btn{margin-left:6px}.node-goal{display:inline-block;margin-top:4px;font-size:10px;padding:1px 5px;border:2px solid currentColor;border-radius:2px}";
+  var pst = document.createElement("style"); pst.textContent = pcss; (document.head || document.documentElement).appendChild(pst);
+  window.LDCPlace = { mount: mount, shuffle: shuffle, adapt: adapt, planCard: planCard, stageOf: stageOf, setup: setup, goalOf: goalOf, goalLessons: goalLessons, goalName: goalName, programCard: programCard };
 })();
 ;
 /* ---- studio ---- */

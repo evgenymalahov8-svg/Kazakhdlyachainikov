@@ -537,3 +537,22 @@ window.PLACE_ES = {
     ["l", 0, 1, "", "Я очень устал.|Я очень доволен.|Я не занят.|Я из Мадрида.", "состояние", "Estoy muy cansado."]
   ]
 };
+
+/* ==== goals-es ==== */
+/* Цели обучения для личной программы. Темы уровней 1–30 — из программы основного курса (ES.b1, модули 1–3). */
+(function (ES) {
+  ES.lessonMin = 40;
+  ES.courseTotal = 30;
+  ES.goalTitles = [];
+  ES.b1.slice(0, 3).forEach(function (m, mi) { m[4].forEach(function (t, i) { ES.goalTitles.push([mi * 10 + i + 1, t]); }); });
+  ES.goalOrder = ["travel", "study", "work", "life", "people", "exam", "self"];
+  ES.goals = {
+    travel: { extra: [["#speech", "Разговорная речь и сленг"], ["#listen", "Аудирование"], ["#sounds", "Звуки и чтение"]] },
+    study: { extra: [["#hw", "Домашние задания"], ["#grammar", "Грамматика"], ["#formal", "Tú и usted"]] },
+    work: { extra: [["#formal", "Вежливый испанский: tú и usted"], ["#hw", "Домашние задания"], ["#next", "Модуль «Учёба и работа»"]] },
+    life: { extra: [["#speech", "Разговорная речь"], ["#listen", "Аудирование"], ["#formal", "Tú и usted"]] },
+    people: { extra: [["#speech", "Разговорная речь и сленг"], ["#listen", "Аудирование"], ["#cards", "Карточки"]] },
+    exam: { hint: "DELE, SIELE, вступительные, сертификат", extra: [["#ielts", "Подготовка к DELE"], ["#hw", "Домашние задания"], ["#grammar", "Грамматика"]] },
+    self: { extra: [["#media", "Видео и аудирование"], ["#speech", "Сленг"], ["#cards", "Карточки"]] }
+  };
+})(window.ES);
