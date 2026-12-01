@@ -85,13 +85,13 @@
   var L = window.LDC, $ = function (id) { return document.getElementById(id); };
   $("pfName").value = L.profile().name || "";
   $("pfSave").addEventListener("click", function () { L.setProfile({ name: $("pfName").value.trim() }); $("pfOut").textContent = "Сохранено."; });
-  var SETTINGS = { kz: "kazakh/index.html#account", en: "english/index.html#profile" };
+  var SETTINGS = { kz: "kazakh/index.html#account", en: "english/index.html#profile", es: "spanish/index.html#profile" };
   $("pfCourses").innerHTML = L.LANGS.filter(function (l) { return l.status === "open"; }).map(function (l) {
     var p = L.progressOf(l), pct = Math.round(p.done / p.total * 100);
     return '<div class="pf-course">' + L.teapotSVG(l.id, l.name) + '<div><b>' + l.course + '</b><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.done + '" aria-label="Пройдено"><i style="width:' + pct + '%"></i></div>' +
       '<p class="notice-small">Пройдено: ' + p.done + ' из ' + p.total + '</p><div class="row"><a class="btn small primary" href="../' + l.path + '">► Открыть</a><a class="btn small" href="../' + SETTINGS[l.id] + '">Настройки курса</a></div></div></div>';
   }).join("");
-  var KEY = /^(kz_v3_|en_v1_|ldc_)/;
+  var KEY = /^(kz_v3_|en_v1_|es_v1_|ldc_)/;
   $("bkMake").addEventListener("click", function () {
     try {
       var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (KEY.test(k)) o[k] = localStorage.getItem(k); }

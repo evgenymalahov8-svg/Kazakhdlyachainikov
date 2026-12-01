@@ -15,7 +15,9 @@
       hello: "Hello!", note: "30 уровней с нуля, IPA, сленг, официальный язык, IELTS",
       progress: { key: "en_v1_progress", field: "done", total: 30 }, theme: "#1b1f4b" },
     { id: "de", name: "Немецкий", course: "Немецкий для чайников", path: "", status: "soon", hello: "Hallo!", theme: "#ffce00" },
-    { id: "es", name: "Испанский", course: "Испанский для чайников", path: "", status: "soon", hello: "¡Hola!", theme: "#f1bf00" },
+    { id: "es", name: "Испанский", course: "Испанский для чайников", path: "spanish/index.html", status: "open",
+      hello: "¡Hola!", note: "с нуля: Испания и Латинская Америка, сленг, tú и usted, DELE",
+      progress: { key: "es_v1_progress", field: "done", total: 30 }, theme: "#aa151b" },
     { id: "ja", name: "Японский", course: "Японский для чайников", path: "", status: "soon", hello: "こんにちは", theme: "#bc002d" },
     { id: "more", name: "Новый язык", course: "", path: "", status: "soon", hello: "…", theme: "#a77bff" }
   ];
