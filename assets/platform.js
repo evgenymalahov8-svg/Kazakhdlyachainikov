@@ -41,7 +41,9 @@
     { id: "en", name: "Английский", course: "Английский для чайников", path: "english/index.html", status: "open",
       hello: "Hello!", note: "30 уровней с нуля, IPA, сленг, официальный язык, IELTS",
       progress: { key: "en_v1_progress", field: "done", total: 30 }, theme: "#1b1f4b" },
-    { id: "de", name: "Немецкий", course: "Немецкий для чайников", path: "", status: "soon", hello: "Hallo!", theme: "#ffce00" },
+    { id: "de", name: "Немецкий", course: "Немецкий для чайников", path: "german/index.html", status: "open",
+      hello: "Hallo!", note: "с нуля до B1 по DaF kompakt: Германия и Австрия, артикли, du и Sie, Goethe",
+      progress: { key: "de_v1_progress", field: "done", total: 30 }, theme: "#dd0000" },
     { id: "es", name: "Испанский", course: "Испанский для чайников", path: "spanish/index.html", status: "open",
       hello: "¡Hola!", note: "с нуля: Испания и Латинская Америка, сленг, tú и usted, DELE",
       progress: { key: "es_v1_progress", field: "done", total: 30 }, theme: "#aa151b" },
@@ -69,6 +71,12 @@
     de: function (x, y, w, h) { var b = Math.floor(y * 3 / h); return ["#111111", "#dd0000", "#ffce00"][b]; },
     fr: function (x, y, w, h) { var b = Math.floor(x * 3 / w); return ["#0055a4", "#ffffff", "#ef4135"][b]; },
     es: function (x, y, w, h) { var q = y / h; return q < 0.25 || q >= 0.75 ? "#aa151b" : (x === 2 && y === Math.floor(h / 2) ? "#aa151b" : "#f1bf00"); },
+    us: function (x, y, w, h) {
+      if (x < Math.ceil(w * 0.45) && y < Math.ceil(h * 0.55)) return (x + y) % 2 === 0 && x > 0 && y > 0 ? "#ffffff" : "#3c3b6e";
+      return Math.floor(y * 7 / h) % 2 === 0 ? "#b22234" : "#ffffff";
+    },
+    at: function (x, y, w, h) { var q = y / h; return q < 1 / 3 || q >= 2 / 3 ? "#c8102e" : "#ffffff"; },
+    la: function (x, y, w, h) { var q = y / h; return q < 0.5 ? "#fcd116" : q < 0.75 ? "#0038a8" : "#ce1126"; },
     more: function (x, y, w, h) { return ["#ff6fa5", "#ffd23f", "#7ee07b", "#59b8ff", "#a77bff"][Math.floor(y * 5 / h)]; },
     ja: function (x, y, w, h) { var dx = x - (w - 1) / 2, dy = y - (h - 1) / 2; return dx * dx + dy * dy <= 5 ? "#bc002d" : "#ffffff"; }
   };

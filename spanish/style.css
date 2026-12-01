@@ -318,3 +318,12 @@ textarea.sess-input { font-size: 17px; line-height: 1.5; resize: vertical; }
 .can-list li.on { color: var(--ink); font-weight: 700; }
 .unit.w7 { background: linear-gradient(#fff1d6, #f6d2b8); }
 .node.soon { opacity: .62; border-style: dashed; }
+
+/* Выбор варианта языка */
+.dia-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 18px; }
+.dia-card.on { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.dia-head { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.dia-head h3 { margin: 0 0 4px; }
+.dia-pot { width: 76px; height: auto; flex: none; }
+.tag.mine { background: var(--yellow); color: var(--ink); }
+.ipa.mine { font-weight: 800; }

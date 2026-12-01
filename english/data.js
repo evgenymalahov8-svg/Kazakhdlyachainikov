@@ -3465,3 +3465,16 @@ EN.goals = {
   self: { extra: [["#media", "Видео и аудирование"], ["#speech", "Сленг"], ["#vocab", "Словарь+"]] }
 };
 EN.totalLabel = "всех открытых уровней";
+
+/* ==== dialects-en ==== */
+/* Выбор варианта языка в начале курса. id совпадает с ключом произношения (uk / us). */
+EN.flagId = "en";
+EN.dialects = [
+  { id: "uk", flag: "en", name: "Британский английский", short: "британский", region: "Великобритания · так учат в большинстве школ и учебников",
+    desc: "<p>Звук r после гласной не произносится: <b>car</b> /kɑː/. Чёткое t: <b>water</b> /ˈwɔːtə/. Слова: flat, lift, holiday, mobile.</p><p class='notice-small'>Подойдёт для IELTS, Cambridge-экзаменов, учёбы в Великобритании и Европе.</p>",
+    sample: "Hello! Would you like a cup of tea?", words: ["water", "car", "tomato"] },
+  { id: "us", flag: "us", name: "Американский английский", short: "американский", region: "США · фильмы, сериалы, YouTube, большинство приложений",
+    desc: "<p>Звук r произносится: <b>car</b> /kɑːr/. t между гласными мягкое, почти «д»: <b>water</b> /ˈwɑːt̬ər/. Слова: apartment, elevator, vacation, cell phone.</p><p class='notice-small'>Подойдёт для TOEFL, учёбы и работы в США, фильмов и сериалов.</p>",
+    sample: "Hi! Do you want to grab a coffee?", words: ["water", "car", "tomato"] }
+];
+EN.dialectNote = "<p>Оба варианта понимают во всём мире, IELTS и другие экзамены принимают любой. Главное — не смешивать их внутри одного слова. В уроках видны обе транскрипции: ваша — первой.</p>";
