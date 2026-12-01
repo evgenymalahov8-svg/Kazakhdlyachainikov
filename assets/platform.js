@@ -69,6 +69,11 @@
     de: function (x, y, w, h) { var b = Math.floor(y * 3 / h); return ["#111111", "#dd0000", "#ffce00"][b]; },
     fr: function (x, y, w, h) { var b = Math.floor(x * 3 / w); return ["#0055a4", "#ffffff", "#ef4135"][b]; },
     es: function (x, y, w, h) { var q = y / h; return q < 0.25 || q >= 0.75 ? "#aa151b" : (x === 2 && y === Math.floor(h / 2) ? "#aa151b" : "#f1bf00"); },
+    us: function (x, y, w, h) {
+      if (x < Math.ceil(w * 0.45) && y < Math.ceil(h * 0.55)) return (x + y) % 2 === 0 && x > 0 && y > 0 ? "#ffffff" : "#3c3b6e";
+      return Math.floor(y * 7 / h) % 2 === 0 ? "#b22234" : "#ffffff";
+    },
+    la: function (x, y, w, h) { var q = y / h; return q < 0.5 ? "#fcd116" : q < 0.75 ? "#0038a8" : "#ce1126"; },
     more: function (x, y, w, h) { return ["#ff6fa5", "#ffd23f", "#7ee07b", "#59b8ff", "#a77bff"][Math.floor(y * 5 / h)]; },
     ja: function (x, y, w, h) { var dx = x - (w - 1) / 2, dy = y - (h - 1) / 2; return dx * dx + dy * dy <= 5 ? "#bc002d" : "#ffffff"; }
   };

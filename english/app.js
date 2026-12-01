@@ -287,12 +287,13 @@
 
   // ---------- маршрутизация ----------
   var S = null;
-  var ROUTES = { home: viewHome, test: viewTest, studio: viewStudio, map: viewMap, materials: viewMaterials, dicts: function (v) { viewRes(v, "dicts"); }, media: function (v) { viewRes(v, "media"); }, sites: function (v) { viewRes(v, "sites"); }, progress: viewProgress, next: viewNext, b2: viewB2, hw: viewHw, words: viewWords, vocab: viewVocab, cards: viewCards, speech: viewSpeech, formal: viewFormal, grammar: viewGrammar, sounds: viewSounds, listen: viewListen, practice: viewPractice, ielts: viewIelts, support: viewSupport, profile: viewProfile, about: viewAbout };
+  var ROUTES = { dialect: function (v) { viewDialect(v); }, home: viewHome, test: viewTest, studio: viewStudio, map: viewMap, materials: viewMaterials, dicts: function (v) { viewRes(v, "dicts"); }, media: function (v) { viewRes(v, "media"); }, sites: function (v) { viewRes(v, "sites"); }, progress: viewProgress, next: viewNext, b2: viewB2, hw: viewHw, words: viewWords, vocab: viewVocab, cards: viewCards, speech: viewSpeech, formal: viewFormal, grammar: viewGrammar, sounds: viewSounds, listen: viewListen, practice: viewPractice, ielts: viewIelts, support: viewSupport, profile: viewProfile, about: viewAbout };
   function route() {
     var hs = location.hash.slice(1) || "home";
     if (synth) synth.cancel();
     var m = /^level-(\d+)$/.exec(hs), pm = /^pack-(\d+)$/.exec(hs);
     app.innerHTML = "";
+    if (!settings.dialect && EN.dialects && ["about", "support", "profile"].indexOf(hs) < 0) { S = null; markMenu("home"); var dv = el("section", "view"); app.appendChild(dv); viewDialect(dv, hs); window.scrollTo(0, 0); return; }
     if (pm) {
       S = null; markMenu("vocab");
       var pv = el("section", "view"); app.appendChild(pv); viewPack(pv, +pm[1]);
@@ -375,6 +376,8 @@
     v.appendChild(g);
     if (window.LDCPlace && window.PLACE_EN) LDCPlace.planCard(v, "en_v1_place", PLACE_EN.stages, "уровни");
   }
+  var ACC_TAG = { uk: "UK", us: "US" };
+  function ACC_ORDER() { return settings.accent === "us" ? ["us", "uk"] : ["uk", "us"]; }
   var GOAL_IDS = {};
   function viewMap(v) {
     var nx = nextLevel();
@@ -455,7 +458,7 @@
       B.push({ id: "review", steps: rsteps });
     }
     // 1. Слова: знакомство по 5 слов → сразу практика
-    var wsteps = [{ k: "info", kicker: "Уровень " + L.id + " · " + (L.task ? "новые слова" : "цель"), title: L.task ? "Слова из диалога" : L.en + " — " + L.ru, html: (L.task ? "<p>Вы уже слышали эти слова в диалоге. Теперь разберём каждое.</p>" : "<p>" + L.goal + "</p>") + "<p class='muted'>10 слов: слушайте каждое в британском и американском варианте, смотрите транскрипцию. После каждых пяти слов — практика.</p>" }];
+    var wsteps = [{ k: "info", kicker: "Уровень " + L.id + " · " + (L.task ? "новые слова" : "цель"), title: L.task ? "Слова из диалога" : L.en + " — " + L.ru, html: (L.task ? "<p>Вы уже слышали эти слова в диалоге. Теперь разберём каждое.</p>" : "<p>" + L.goal + "</p>") + "<p class='muted'>10 слов: слушайте каждое сначала в вашем варианте, потом во втором, смотрите транскрипцию. После каждых пяти слов — практика.</p>" }];
     [g1, g2].forEach(function (g) {
       g.forEach(function (w) { wsteps.push({ k: "word", w: w }); });
       if (g.length >= 3) wsteps.push({ k: "match", kicker: "Соедините пары", pairs: g.map(function (w) { return [w.en, ru1(w)]; }) });
@@ -595,12 +598,11 @@
       var w = st.w;
       body.appendChild(el("div", "big-word", w.en)).setAttribute("lang", "en");
       var il = el("div", "ipa-line");
-      il.appendChild(el("span", "tag", "UK")); il.appendChild(el("span", "ipa", w.uk));
-      il.appendChild(el("span", "tag", "US")); il.appendChild(el("span", "ipa", w.us));
+      ACC_ORDER().forEach(function (a) { var tg = el("span", "tag" + (a === settings.accent ? " mine" : ""), ACC_TAG[a]); tg.title = a === settings.accent ? "ваш вариант" : "другой вариант"; il.appendChild(tg); il.appendChild(el("span", "ipa" + (a === settings.accent ? " mine" : ""), w[a])); });
       body.appendChild(il);
       body.appendChild(el("p", null, w.ru)).style.fontWeight = "800";
       var out = el("p", "notice-small"); out.setAttribute("aria-live", "polite");
-      var r2 = el("div", "row"); r2.appendChild(playBtn(w.en, "uk", "▶ UK")); r2.appendChild(playBtn(w.en, "us", "▶ US")); var mb = micBtn(w.en, out); if (mb) r2.appendChild(mb);
+      var r2 = el("div", "row"); ACC_ORDER().forEach(function (a) { r2.appendChild(playBtn(w.en, a, "▶ " + ACC_TAG[a])); }); var mb = micBtn(w.en, out); if (mb) r2.appendChild(mb);
       body.appendChild(r2); body.appendChild(out);
       var ex = el("div", "brk"); ex.appendChild(el("b", null, "Пример")); var en1 = el("div", null, w.ex); en1.setAttribute("lang", "en"); en1.style.fontWeight = "700"; ex.appendChild(en1); ex.appendChild(el("div", "tr", w.exru));
       var r3 = el("div", "row"); r3.appendChild(playBtn(w.ex, null, "▶ Пример")); ex.appendChild(r3);
@@ -1124,13 +1126,14 @@
     var f2 = el("div", "field"); f2.appendChild(el("label", null, "Произношение по умолчанию")).setAttribute("for", "pfAcc");
     var acc = el("select", "pg-field"); acc.id = "pfAcc"; [["uk", "Британский (UK)"], ["us", "Американский (US)"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; acc.appendChild(op); }); acc.value = settings.accent; f2.appendChild(acc); c.appendChild(f2);
     var vn = el("p", "notice-small"); c.appendChild(vn);
+    if (EN.dialects) { var dl = el("p", "notice-small"); var da = el("a", null, "Сравнить варианты и прослушать"); da.href = "#dialect"; dl.appendChild(da); c.appendChild(dl); }
     var vNote = function () { loadVoices(); vn.textContent = !synth ? "Озвучки в этом браузере нет." : (hasEnVoice("uk") ? "Британский голос: есть. " : "Британского голоса нет — прозвучит другой английский. ") + (hasEnVoice("us") ? "Американский голос: есть." : "Американского голоса нет."); };
     vNote(); setTimeout(vNote, 800);
     var f3 = el("div", "field"); f3.appendChild(el("label", null, "Скорость озвучки")).setAttribute("for", "pfRate");
     var rate = el("input"); rate.type = "range"; rate.min = "0.6"; rate.max = "1.2"; rate.step = "0.05"; rate.value = String(settings.rate); rate.id = "pfRate"; f3.appendChild(rate); c.appendChild(f3);
     var out = el("p", "notice-small"); out.setAttribute("aria-live", "polite");
     var r = el("div", "row");
-    r.appendChild(btn("Сохранить", "primary", function () { LDC.setProfile({ name: name.value.trim() }); settings.accent = acc.value; settings.rate = +rate.value; saveAll(); out.textContent = "Сохранено."; }));
+    r.appendChild(btn("Сохранить", "primary", function () { LDC.setProfile({ name: name.value.trim() }); settings.accent = acc.value; settings.dialect = acc.value; settings.rate = +rate.value; saveAll(); out.textContent = "Сохранено."; }));
     r.appendChild(btn("▶ Проверить голос", "", function () { var r0 = settings.rate; settings.rate = +rate.value; speak("Hello! Nice to meet you.", acc.value); settings.rate = r0; }));
     c.appendChild(r); c.appendChild(out); v.appendChild(c);
     var b = card("Резервная копия прогресса");
@@ -1158,6 +1161,29 @@
       zb.appendChild(rz);
     }));
     z.appendChild(zb); v.appendChild(z);
+  }
+  // Выбор варианта языка в начале курса (EN.dialects: [{ id, name, region, desc, sample, words }])
+  function viewDialect(v, back) {
+    var first = !settings.dialect;
+    pageHead(v, first ? "Какой вариант учить?" : "Вариант языка", "Выберите произношение, которое будет основным во всём курсе: озвучка, транскрипция и проверка «Повторить вслух». Второй вариант останется рядом для сравнения. Поменять выбор можно в любой момент в «Профиле».");
+    var g = el("div", "dia-grid");
+    EN.dialects.forEach(function (D) {
+      var c = card(null, "dia-card" + (settings.dialect === D.id ? " on" : ""));
+      var hd = el("div", "dia-head"); var pot = el("div"); pot.innerHTML = LDC.teapotSVG(D.flag || EN.flagId, D.name); if (pot.firstChild) { pot.firstChild.classList.add("dia-pot"); hd.appendChild(pot.firstChild); }
+      var tt = el("div"); tt.appendChild(el("h3", null, D.name)); tt.appendChild(el("p", "notice-small", D.region)); hd.appendChild(tt); c.appendChild(hd);
+      var p0 = el("div", "rule"); p0.innerHTML = D.desc; c.appendChild(p0);
+      var r = el("div", "row"); r.appendChild(btn("▶ Послушать", "small", function () { speak(D.sample, D.id); }));
+      (D.words || []).forEach(function (w) { r.appendChild(playBtn(w, D.id, "▶ " + w)); }); c.appendChild(r);
+      var vn = el("p", "notice-small"); loadVoices(); setTimeout(function () { loadVoices(); vn.textContent = !synth ? "" : hasEnVoice(D.id) ? "Голос для этого варианта на устройстве есть." : "На этом устройстве нет голоса для этого варианта — прозвучит другой. Записи диктора будут в нужном варианте."; }, 400); c.appendChild(vn);
+      c.appendChild(btn(settings.dialect === D.id ? "✓ Выбрано" : "► Учить " + D.short, "primary", function () {
+        settings.dialect = D.id; settings.accent = D.id; saveAll(); toast("Вариант: " + D.name + ". Изменить можно в «Профиле».");
+        if (first) { if (back && back !== "dialect") { if (location.hash.slice(1) === back) route(); else location.hash = "#" + back; } else { location.hash = "#home"; if (location.hash === "#home") route(); } }
+        else { app.innerHTML = ""; var vv = el("section", "view"); app.appendChild(vv); viewDialect(vv); }
+      }));
+      g.appendChild(c);
+    });
+    v.appendChild(g);
+    if (EN.dialectNote) { var n = el("div", "soon-box"); n.innerHTML = EN.dialectNote; v.appendChild(n); }
   }
   function viewAbout(v) { pageHead(v, "О курсе"); var c = card(null, "rule"); c.innerHTML = EN.about; v.appendChild(c); }
 
