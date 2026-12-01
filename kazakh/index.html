@@ -3880,7 +3880,7 @@ window.PLACE_KZ = {
   const REC_FAIL = {};
   function ttsSpeak(text, b) {
     const sy = window.speechSynthesis;
-    if (!sy || typeof SpeechSynthesisUtterance === "undefined") { if (b) flash(b, T("Нет звука: откройте в Chrome", "No sound: open in Chrome")); return; }
+    if (!sy || typeof SpeechSynthesisUtterance === "undefined") { if (b) flash(b, T("Нет звука: откройте в Safari или Chrome", "No sound: open in Safari or Chrome")); return; }
     try { sy.cancel(); } catch (e) {}
     const voices = sy.getVoices ? sy.getVoices() : [];
     const kks = voices.filter((x) => /^kk/i.test(x.lang));
@@ -4345,6 +4345,19 @@ window.PLACE_KZ = {
   const startMistakes = () => dailyRun("mistakes", buildMistakes(miss, 8), "#mistakes", startMistakes);
 
   // ---------- Страницы ----------
+  // Цель обучения и личная программа (общий модуль в assets/tools.js)
+  if (window.LDCPlace && LDCPlace.setup) LDCPlace.setup("kz_v3_place", { unit: "день", total: TOTAL, lessonMin: 80,
+    titles: LESSONS.map((L, i) => [i + 1, RU0.lessons[i][0]]), done: () => prog.done,
+    order: ["travel", "study", "work", "life", "people", "exam", "self"],
+    goals: {
+      travel: { extra: [["#extra", "Диалоги в ситуациях"], ["#speech", "Разговорная речь"], ["#listen", "Аудирование"]] },
+      study: { hint: "Учёба в Казахстане: университет, занятия, одногруппники", extra: [["#hw", "Домашние задания"], ["#grammar", "Грамматика"], ["#writing", "Письмо"]] },
+      work: { extra: [["#writing", "Письмо"], ["#grammar", "Грамматика"], ["#other", "Тематические курсы (в планах)"]] },
+      life: { hint: "Жизнь в Казахстане: магазин, транспорт, врач, документы", extra: [["#extra", "Диалоги: дорога, магазин, аэропорт"], ["#vnzh", "Казахский для ВНЖ"], ["#speech", "Разговорная речь"]] },
+      people: { hint: "Знакомства, семья, разговор со взрослыми и друзьями", extra: [["#speech", "Разговорная речь и сленг"], ["#listen", "Аудирование"], ["#cards", "Карточки"]] },
+      exam: { hint: "КАЗТЕСТ, ВНЖ, гражданство", extra: [["#kaztest", "Подготовка к КАЗТЕСТ"], ["#vnzh", "Казахский для ВНЖ"], ["#citizen", "Для гражданства"]] },
+      self: { extra: [["#media", "Видео и аудирование"], ["#speech", "Сленг"], ["#cards", "Карточки"]] }
+    } });
   const PAGES = {};
   PAGES.studio = (box) => { if (window.KZStudio) KZStudio.render(box, KZ_API); else box.appendChild(el("p", "notice", "Студия не загрузилась. Обновите страницу.")); };
   PAGES.test = (box) => {

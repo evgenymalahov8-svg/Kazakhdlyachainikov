@@ -133,7 +133,7 @@
     ttsSpeak(text, acc, rate);
   }
   function ttsSpeak(text, acc, rate) {
-    if (!synth) { toast("В этом браузере нет озвучки. Откройте сайт в Chrome, Edge или Safari."); return; }
+    if (!synth) { toast("В этом браузере нет озвучки. Откройте сайт в Safari, Chrome, Edge или Яндекс Браузере."); return; }
     loadVoices();
     synth.cancel();
     var u = new SpeechSynthesisUtterance(text);
@@ -187,7 +187,7 @@
         var pct = Math.round(best * 100);
         out.innerHTML = "Услышано: <b>" + esc(heard) + "</b> · совпадение " + pct + "% — " + (pct >= 85 ? "отлично!" : pct >= 60 ? "почти, послушайте ещё раз и повторите." : "попробуйте медленнее.");
       };
-      r.onerror = function (e) { out.textContent = e.error === "not-allowed" ? "Разрешите доступ к микрофону в браузере." : "Не получилось распознать. Попробуйте ещё раз."; };
+      r.onerror = function (e) { out.textContent = e.error === "not-allowed" ? "Разрешите доступ к микрофону в настройках браузера (в Safari: Настройки → Safari → Микрофон)." : e.error === "network" || e.error === "service-not-allowed" || e.error === "language-not-supported" ? "В этом браузере распознавание речи не работает (так бывает в Яндекс Браузере). Ответьте вслух сами и сравните с образцом или откройте сайт в Chrome или Safari." : e.error === "audio-capture" ? "Микрофон не найден." : "Не получилось распознать. Попробуйте ещё раз."; };
       r.onend = function () { b.disabled = false; b.classList.remove("listening"); };
       try { r.start(); } catch (e) { b.disabled = false; }
     });
@@ -375,9 +375,11 @@
     v.appendChild(g);
     if (window.LDCPlace && window.PLACE_EN) LDCPlace.planCard(v, "en_v1_place", PLACE_EN.stages, "уровни");
   }
+  var GOAL_IDS = {};
   function viewMap(v) {
     var nx = nextLevel();
     var head = el("div", "city-head"); pageHead(head, "Карта уровней", "Уровни 1–30 — основной курс до A2. Дальше — продолжение до B1: модули 1–2 (уровни 31–50) уже открыты, остальные появятся по очереди."); v.appendChild(head);
+    GOAL_IDS = {}; if (window.LDCPlace && LDCPlace.goalLessons) LDCPlace.goalLessons("en_v1_place").forEach(function (t) { GOAL_IDS[t[0]] = 1; });
     EN.worlds.forEach(function (W, wi) {
       var ls = LESSONS.filter(function (L) { return L.world === wi + 1; });
       var u = card(null, "unit w" + (wi + 1)); u.style.setProperty("--scn", "url(\"" + SCENERY[wi + 1] + "\")");
@@ -393,6 +395,7 @@
         b.appendChild(el("span", "lbl", L.en));
         if (passed) b.appendChild(el("span", "stars", "★★★".slice(0, prog.passed[L.id]) + "☆☆☆".slice(prog.passed[L.id])));
         else if (st !== "locked" && prog.resume[L.id]) b.appendChild(el("span", "node-badge", "начат"));
+        if (GOAL_IDS[L.id]) b.appendChild(el("span", "node-goal", "для цели"));
         b.addEventListener("click", function () { if (st === "locked") toast("Уровень " + L.id + " откроется после уровня " + (L.id - 1) + "."); else location.hash = "#level-" + L.id; });
         grid.appendChild(b);
       });
@@ -632,7 +635,7 @@
         var rt = el("div", "row"); rt.appendChild(playBtn(st.listen, null, "▶ Послушать")); rt.appendChild(btn("Медленнее", "small", function () { speak(st.listen, null, 0.6); })); body.appendChild(rt);
         setTimeout(function () { speak(st.listen); }, 300);
       } else body.appendChild(el("h2", null, st.q));
-      var inp = el("input", "sess-input"); inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.lang = "en"; inp.placeholder = "Пишите по-английски…"; inp.setAttribute("aria-label", "Ваш ответ по-английски");
+      var inp = el("input", "sess-input"); inp.type = "text"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.setAttribute("autocorrect", "off"); inp.spellcheck = false; inp.lang = "en"; inp.placeholder = "Пишите по-английски…"; inp.setAttribute("aria-label", "Ваш ответ по-английски");
       body.appendChild(inp);
       if (!st.boss && st.answers[0].split(" ").length === 1) body.appendChild(el("p", "notice-small", "Подсказка: " + st.answers[0].length + " букв, начинается на «" + st.answers[0][0] + "»"));
       var check = function () {
@@ -715,7 +718,7 @@
       body.appendChild(el("h2", null, st.title));
       body.appendChild(el("p", "notice-small", "Минимум " + st.minW + " слов и хотя бы " + st.minUse + " слова урока. Слова урока подсвечиваются, когда вы их используете."));
       var wc = el("div", "chips"); var wchips = st.words.map(function (w) { var c = el("span", "chip", w); c.lang = "en"; wc.appendChild(c); return c; }); body.appendChild(wc);
-      var ta = el("textarea", "sess-input"); ta.rows = 6; ta.lang = "en"; ta.spellcheck = false; ta.placeholder = "Пишите по-английски…"; ta.setAttribute("aria-label", "Ваш текст"); body.appendChild(ta);
+      var ta = el("textarea", "sess-input"); ta.setAttribute("autocorrect", "off"); ta.setAttribute("autocapitalize", "sentences"); ta.rows = 6; ta.lang = "en"; ta.spellcheck = false; ta.placeholder = "Пишите по-английски…"; ta.setAttribute("aria-label", "Ваш текст"); body.appendChild(ta);
       var cnt = el("p", "notice-small"); body.appendChild(cnt);
       var stat = function () {
         var text = ta.value.toLowerCase(), words = (ta.value.match(/[A-Za-z']+/g) || []).length, used = 0;
@@ -1475,6 +1478,10 @@
 
   // ---------- старт ----------
   (function () { var n = 0; while (n < TOTAL && prog.passed[n + 1]) n++; prog.done = n; })();
+  // Цель обучения и личная программа (общий модуль в assets/tools.js)
+  if (window.LDCPlace && LDCPlace.setup) LDCPlace.setup("en_v1_place", { unit: "уровень", total: TOTAL, lessonMin: EN.lessonMin || 35, totalLabel: EN.totalLabel,
+    titles: EN.goalTitles || LESSONS.map(function (L) { return [L.id, L.en + " — " + L.ru, L.topic + " " + L.ru + " " + L.en]; }),
+    ready: function (id) { return !!LESSONS[id - 1]; }, done: function () { return prog.done; }, goals: EN.goals, order: EN.goalOrder });
   hud();
   route();
   if (LDC.arrive) LDC.arrive();
