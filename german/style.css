@@ -1,10 +1,10 @@
 /* Немецкий для чайников — винтажный постер в двух вариантах (по выбранному варианту языка):
-   body.dia-uk (по умолчанию) — Германия, приглушённо: зелёный лоден, пивной янтарь, кренделёвый коричневый, пасмурное небо; Кёльн, фахверк, Бранденбургские ворота, телебашня, Нойшванштайн, Рейн; баварские ромбы; крендель и кружка; полоса чёрный-красный-золотой.
+   body.dia-uk (по умолчанию) — Германия, приглушённо: коричневый (крендель, кожаные штаны, дерево пивных), пивной янтарь, пасмурное небо; Кёльн, фахверк, Бранденбургские ворота, телебашня, Нойшванштайн, Рейн; баварские ромбы; крендель и кружка; полоса чёрный-красный-золотой.
    body.dia-us — Австрия: Гальштат и Альпы, колесо Пратера, венский дворец, собор Святого Стефана, красный трамвай; красно-белые полосы; эдельвейс и торт Захер. */
 /* Английский для чайников. Устройство и анимации — как в «Казахском для чайников»,
    палитра своя: небо, лаванда, тёмно-синие рамки. */
 :root {
-  --paper: #f5f1e6; --ink: #2e3329; --pink: #5b7a3a; --pink-d: #3f5a26; --green: #6f9a4a; --green-d: #47692c;
+  --paper: #f7f1e6; --ink: #2f2620; --pink: #8b5a2b; --pink-d: #5e3b1a; --green: #6f9a4a; --green-d: #47692c;
   --yellow: #d9a441; --blue: #5f7f8f; --white: #fff; --muted: #5e5a48; --sky1: #b8cad3; --sky2: #e7e2cf;
   --pixel: "Press Start 2P", "Courier New", monospace;
   --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -150,8 +150,8 @@ table.plain th { background: var(--yellow); font-size: 13px; }
 @media (min-width: 700px) { .unit h3 { font-size: 15px; } }
 .unit .wk-num { display: inline-block; font-family: var(--pixel); font-size: 9px; background: var(--ink); color: var(--white); padding: 5px 8px; margin-bottom: 10px; }
 .unit .wk-sub { margin: 0 0 4px; font-weight: 700; color: var(--muted); }
-.unit.w1 { background: linear-gradient(#eef0dc, #c9d3a3); } .unit.w2 { background: linear-gradient(#f3ead4, #ddc08a); } .unit.w3 { background: linear-gradient(#efe9df, #cdbba1); }
-.unit.w4 { background: linear-gradient(#e4ebe6, #a9bfb0); } .unit.w5 { background: linear-gradient(#ece6d6, #bfae86); }
+.unit.w1 { background: linear-gradient(#f3ead9, #d8b98a); } .unit.w2 { background: linear-gradient(#f3ead4, #ddc08a); } .unit.w3 { background: linear-gradient(#efe9df, #cdbba1); }
+.unit.w4 { background: linear-gradient(#efe4d6, #c9a27a); } .unit.w5 { background: linear-gradient(#ece6d6, #bfae86); }
 .nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 14px; margin-top: 12px; }
 .node { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer; font: inherit; color: var(--ink); padding: 0; text-decoration: none; }
 .node .sq { position: relative; width: 60px; height: 60px; border: 3px solid var(--ink); background: var(--white); box-shadow: 4px 4px 0 var(--ink); display: flex; align-items: center; justify-content: center; font-family: var(--pixel); font-size: 14px; transition: transform .08s; }
@@ -350,3 +350,4 @@ body.dia-us .unit.w2 { background: linear-gradient(#fdeee0, #ecc08f); }
 body.dia-us .unit.w3 { background: linear-gradient(#fff4dc, #e2c070); }
 body.dia-us .unit.w4 { background: linear-gradient(#e8f4fb, #a9d3ee); }
 body.dia-us .unit.w5 { background: linear-gradient(#fbe9e9, #e8a2a2); }
+html.dia-us { background: #1f2a44; }

@@ -44,7 +44,7 @@
     diaClass(); hud();
   }
   // Оформление по выбранному варианту языка: body.dia-uk / body.dia-us (картинки — в style.css курса)
-  function diaClass() { var b = document.body; if (!b) return; b.classList.toggle("dia-us", settings.accent === "us"); b.classList.toggle("dia-uk", settings.accent !== "us"); }
+  function diaClass() { [document.documentElement, document.body].forEach(function (b) { if (!b) return; b.classList.toggle("dia-us", settings.accent === "us"); b.classList.toggle("dia-uk", settings.accent !== "us"); }); }
   function mascotFlag(def) { var D = (EN.dialects || []).filter(function (d) { return d.id === settings.accent; })[0]; return (D && D.flag) || def; }
   diaClass();
   function CHECK() { return !!(window.LDCCheck && LDCCheck.on()); }
