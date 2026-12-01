@@ -13,11 +13,14 @@
     var sy = window.speechSynthesis;
     if (!sy || typeof SpeechSynthesisUtterance === "undefined" || sy.__ldc) return;
     sy.__ldc = true;
-    var nSpeak = sy.speak.bind(sy), nCancel = sy.cancel.bind(sy), lastCancel = 0, queue = [], timer = null;
+    var nSpeak = sy.speak.bind(sy), nCancel = sy.cancel.bind(sy), lastCancel = 0, queue = [], timer = null, lastTap = 0;
+    ["touchend", "click", "keydown"].forEach(function (t) { document.addEventListener(t, function () { lastTap = Date.now(); }, true); });
     function flush() { timer = null; var q = queue; queue = []; q.forEach(function (u) { try { nSpeak(u); } catch (e) {} }); }
-    sy.cancel = function () { lastCancel = Date.now(); queue = []; if (timer) { clearTimeout(timer); timer = null; } try { nCancel(); } catch (e) {} };
+    sy.cancel = function () { var busy = false; try { busy = sy.speaking || sy.pending; } catch (e) {} if (busy) lastCancel = Date.now(); queue = []; if (timer) { clearTimeout(timer); timer = null; } try { nCancel(); } catch (e) {} };
     sy.speak = function (u) {
       try { if (sy.paused) sy.resume(); } catch (e) {}
+      // сразу после нажатия говорим без задержки: iOS разрешает речь только внутри касания
+      if (Date.now() - lastTap < 1000) { if (timer) { clearTimeout(timer); flush(); } nSpeak(u); return; }
       var wait = 120 - (Date.now() - lastCancel);
       if (wait > 0 || timer) { queue.push(u); if (!timer) timer = setTimeout(flush, Math.max(wait, 0)); } else nSpeak(u);
     };
