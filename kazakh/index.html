@@ -592,8 +592,8 @@ window.PLACE_KZ = {
   @keyframes recpulse { 50% { opacity: .65; } }
   .studio-list { margin: 14px 0; }
 </style>
-<link rel="stylesheet" href="../assets/common.css?v=202612020127">
-<script src="../assets/tools.js?v=202612020127"></script>
+<link rel="stylesheet" href="../assets/common.css?v=202612021337">
+<script src="../assets/tools.js?v=202612021337"></script>
 </head>
 <body>
 
@@ -2647,7 +2647,8 @@ window.PLACE_KZ = {
   function mkChoice(w, dir, pool) {
     const key = dir === "ru" ? "ru" : "kk", correct = w[key], mine = partsOf(w.ru);
     const clash = (x) => x.kk === w.kk || x[key] === correct || partsOf(x.ru).some((p) => mine.indexOf(p) >= 0);
-    const cands = shuffle(pool.filter((x) => !clash(x)).map((x) => x[key]));
+    // сначала перемешиваем весь пул, потом фильтруем: так порядок заданий не зависит от языка интерфейса
+    const cands = shuffle(pool).filter((x) => !clash(x)).map((x) => x[key]);
     const distractors = [];
     cands.forEach((c) => { if (distractors.length < 3 && distractors.indexOf(c) < 0) distractors.push(c); });
     const opts = shuffle([correct].concat(distractors));
@@ -3583,7 +3584,8 @@ window.PLACE_KZ = {
   // ---------- Ситуации ----------
   let sitIdx = null;
   function startPractice(idx) {
-    S = { mode: "practice", sit: idx, day: 0, intro: [], introPos: 0, list: Logic.buildPractice(idx), pos: 0, firstTotal: 0, firstCorrect: 0, finished: false, locked: false };
+    const seed = newSeed(), remake = () => seeded(seed, () => tagIx(Logic.buildPractice(idx)));
+    S = { mode: "practice", sit: idx, remake: remake, day: 0, intro: [], introPos: 0, list: remake(), pos: 0, firstTotal: 0, firstCorrect: 0, finished: false, locked: false };
     if (location.hash !== "#lesson") location.hash = "#lesson";
     showView("lesson");
   }
@@ -3878,25 +3880,42 @@ window.PLACE_KZ = {
     logMiss(text); ttsSpeak(text, b);
   }
   const REC_FAIL = {};
-  function ttsSpeak(text, b) {
+  // iPhone и iPad: казахского голоса в iOS нет, читает русский голос.
+  // Чтобы речь не терялась: не сбрасываем синтезатор без нужды, держим ссылку на фразу,
+  // на iOS не выбираем голос вручную (иначе может попасться нескачанный) и один раз повторяем, если речь не началась.
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let curU = null, noSoundShown = false;
+  function noSoundHelp(b) {
+    if (b) flash(b, T("Нет звука", "No sound"));
+    if (noSoundShown) return; noSoundShown = true;
+    toast(IOS
+      ? T("Озвучка не запустилась. Проверьте: выключен ли беззвучный режим (переключатель или кнопка сбоку) и прибавлена ли громкость. Казахского голоса в iPhone нет — читает русский: Настройки → Универсальный доступ → Устный контент → Голоса → Русский, скачайте любой голос.", "Speech did not start. Check that silent mode is off (the side switch or button) and the volume is up. iPhone has no Kazakh voice, so a Russian one reads: Settings → Accessibility → Spoken Content → Voices → Russian, download any voice.")
+      : T("Озвучка не запустилась. Проверьте громкость и что в системе установлен русский или казахский голос.", "Speech did not start. Check the volume and that a Russian or Kazakh voice is installed."), 9000);
+  }
+  function ttsSpeak(text, b, retry) {
     const sy = window.speechSynthesis;
     if (!sy || typeof SpeechSynthesisUtterance === "undefined") { if (b) flash(b, T("Нет звука: откройте в Safari или Chrome", "No sound: open in Safari or Chrome")); return; }
-    try { sy.cancel(); } catch (e) {}
+    try { if (sy.speaking || sy.pending) sy.cancel(); } catch (e) {}
     const voices = sy.getVoices ? sy.getVoices() : [];
     const kks = voices.filter((x) => /^kk/i.test(x.lang));
     const kk = kks.find((x) => /natural|online|neural|aigul|daulet/i.test(x.name)) || kks[0];
-    const ru = voices.find((x) => /^ru/i.test(x.lang));
+    const rus = voices.filter((x) => /^ru/i.test(x.lang));
+    const ru = rus.find((x) => x.localService && x.default) || rus.find((x) => x.localService) || rus[0];
     const u = new SpeechSynthesisUtterance(kk ? text : toRu(text));
     u.rate = 0.8;
-    const pick = kk || ru;
-    u.lang = pick ? pick.lang : "ru-RU";
+    u.lang = kk ? kk.lang : "ru-RU";
+    const pick = kk || (IOS || retry ? null : ru);
     if (pick) { try { u.voice = pick; } catch (e) {} }
     let started = false;
     u.onstart = () => { started = true; };
-    u.onend = () => { started = true; };
-    u.onerror = () => { started = true; if (b) flash(b, T("Нет звука на устройстве", "No sound on this device")); };
+    u.onend = () => { started = true; if (curU === u) curU = null; };
+    u.onerror = (e) => { started = true; const er = e && e.error; if (er === "interrupted" || er === "canceled") return; if (!retry) ttsSpeak(text, b, true); else noSoundHelp(b); };
+    curU = u;
     sy.speak(u);
-    if (b) setTimeout(() => { if (!started) flash(b, T("Нет звука на устройстве", "No sound on this device")); }, 2500);
+    setTimeout(() => {
+      if (started || curU !== u) return;
+      if (!retry) { try { sy.cancel(); } catch (e) {} ttsSpeak(text, b, true); } else noSoundHelp(b);
+    }, retry ? 2500 : 1500);
   }
   const KZ_API = {
     el, T, tts: (t, b) => ttsSpeak(t, b),
@@ -4308,9 +4327,11 @@ window.PLACE_KZ = {
     $("#sessFb").textContent = ""; $("#sessFb").className = "fb";
   }
   function startHW(day, fresh) {
-    const sv = fresh ? null : load(KRUN, null), go = !!(sv && sv.mode === "hw" && sv.day === day && sv.lang === LANG && Array.isArray(sv.list) && sv.pos > 0 && sv.pos < sv.list.length);
+    const sv = fresh ? null : load(KRUN, null), go = !!(sv && sv.mode === "hw" && sv.day === day && (sv.lang === LANG || sv.seed) && Array.isArray(sv.list) && sv.pos > 0 && sv.pos < sv.list.length);
     if (!go) save(KRUN, null);
-    runSession({ mode: "hw", day: day, intro: [{ kind: "hwinfo" }], list: go ? sv.list : buildHW(day), pos: go ? sv.pos : 0, score: go ? sv.score : 0, firstTotal: go ? sv.ft : 0, firstCorrect: go ? sv.fc : 0, resumed: go,
+    const seed = go && sv.seed ? sv.seed : newSeed(), remake = () => seeded(seed, () => tagIx(buildHW(day)));
+    const list = go ? (sv.lang === LANG ? sv.list : relist(sv.list, remake())) : remake();
+    runSession({ mode: "hw", day: day, seed: seed, remake: remake, intro: [{ kind: "hwinfo" }], list: list, pos: go ? sv.pos : 0, score: go ? sv.score : 0, firstTotal: go ? sv.ft : 0, firstCorrect: go ? sv.fc : 0, resumed: go,
       noRetry: true, back: "#hw", backLabel: T("К домашним заданиям", "To homework"), again: () => startHW(day, true),
       onDone: (score) => {
         const before = prog.hw[day] || 0;
@@ -4853,7 +4874,7 @@ window.PLACE_KZ = {
   function lessonSave() {
     if (!S || S.mode !== "lesson" || !S.phases || S.passed || S.resume) return;
     const a = lessonAll(), b = {};
-    a[S.day] = { v: 2, day: S.day, lang: LANG, at: Date.now(), pi: S.pi, pos: S.pos, ft: S.firstTotal, fc: S.firstCorrect, phase: S.phase, fix: !!S.fix, gate: !!S.gate, phases: S.phases, list: S.phase === "test" ? S.list : null };
+    a[S.day] = { v: 2, day: S.day, lang: LANG, at: Date.now(), pi: S.pi, pos: S.pos, ft: S.firstTotal, fc: S.firstCorrect, phase: S.phase, fix: !!S.fix, gate: !!S.gate, phases: S.phases, list: S.phase === "test" ? S.list : null, gen: S.gen || null, testSeed: S.testSeed || null };
     Object.keys(a).sort((x, y) => (a[y].at || 0) - (a[x].at || 0)).slice(0, 3).forEach((k) => { b[k] = a[k]; });
     save(KLES, { v: 2, days: b });
   }
@@ -4886,12 +4907,60 @@ window.PLACE_KZ = {
     });
     return P;
   }
+  // Смена языка интерфейса посреди урока или ДЗ: задания собираются заново с тем же «случаем» (seed)
+  // и подменяются на месте — ответы, ошибки и место в уроке сохраняются, меняется только язык подсказок.
+  function seeded(seed, fn) {
+    const R = Math.random; let a = seed >>> 0;
+    Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    try { return fn(); } finally { Math.random = R; }
+  }
+  function newSeed() { return Math.floor(Math.random() * 2147483646) + 1; }
+  // Каждое задание получает свой «случай» из общего потока: если на одном языке у задания меньше вариантов-отвлекалок,
+  // это не сдвигает остальные задания урока
+  function subSeeded(fn) { return function () { const self = this, args = arguments; return seeded(newSeed(), () => fn.apply(self, args)); }; }
+  mkChoice = subSeeded(mkChoice); mkTF = subSeeded(mkTF); mkSent = subSeeded(mkSent); mkSent2 = subSeeded(mkSent2); mkCloze = subSeeded(mkCloze);
+  // Пулы грамматики кешируются: собираем их со своим постоянным «случаем», чтобы кеш не сдвигал задания урока
+  const gramPool0 = gramPool, gramPlan0 = gramPlan;
+  gramPool = (day) => { gramReset(); return GPOOL[day] || seeded(day * 7919 + 13, () => gramPool0(day)); };
+  gramPlan = (day) => { gramReset(); return GPLAN[day] || seeded(day * 7919 + 29, () => gramPlan0(day)); };
+  mkBuild = subSeeded(mkBuild); mkType = subSeeded(mkType); gramTask = subSeeded(gramTask); ktSent = subSeeded(ktSent); pairTasks = subSeeded(pairTasks); addrTasks = subSeeded(addrTasks);
+  function tagIx(list) { list.forEach((x, i) => { if (x && typeof x === "object") x.ix = i; }); return list; }
+  const KEEP_STATE = ["attempted", "ok1", "retry", "partVal"];
+  function sameTask(a, b) { return !!(a && b) && a.k === b.k && a.card === b.card && a.kk === b.kk && (!a.w || !b.w || a.w.kk === b.w.kk); }
+  function relist(old, fresh) {
+    if (!Array.isArray(old) || !Array.isArray(fresh)) return old;
+    return old.map((x) => {
+      const nb = x && x.ix != null ? fresh[x.ix] : null;
+      if (!sameTask(x, nb)) return x;
+      const y = Object.assign({}, nb);
+      KEEP_STATE.forEach((k) => { if (x[k] !== undefined) y[k] = x[k]; });
+      return y;
+    });
+  }
+  function lessonPhases(day, gen) {
+    return seeded(gen.seed, () => {
+      const P = adaptKZ(day, buildLesson(day, JSON.parse(JSON.stringify(gen.srs || {})), gen.t0, { speech: !!gen.sp, kkVoice: !!gen.kv }));
+      P.forEach((p, i) => { p.min = phaseMin(p.steps); p.steps.unshift({ card: "phase" }); if (i === 0) p.steps.unshift({ card: "overview" }); tagIx(p.steps); });
+      return P;
+    });
+  }
+  function lessonTestList(day, seed) { return seeded(seed, () => tagIx(buildLessonTest(day).map((e) => { e.blk = "test"; return e; }))); }
+  // o: S или сохранённый урок {day, phases, pi, list, phase, fix, gen, testSeed}
+  function relangLesson(o) {
+    const fresh = o.gen ? lessonPhases(o.day, o.gen) : null, ft = o.testSeed ? lessonTestList(o.day, o.testSeed) : null;
+    if (o.fix) { if (ft) o.phases = o.phases.map((p) => Object.assign({}, p, { steps: relist(p.steps, ft) })); }
+    else if (fresh) o.phases = o.phases.map((p, i) => { const f = fresh[i]; return f && f.id === p.id ? Object.assign({}, p, { note: f.note, steps: relist(p.steps, f.steps) }) : p; });
+    if (o.phase === "test") { if (ft) o.list = relist(o.list, ft); }
+    else if (o.phases[o.pi]) o.list = o.phases[o.pi].steps;
+    return o;
+  }
+  function srsSnap() { const o = {}; Object.keys(srs || {}).forEach((k) => { if (srs[k] && srs[k].d != null) o[k] = { d: srs[k].d }; }); return o; }
   function startLesson(day, fresh) {
-    const P = adaptKZ(day, buildLesson(day, srs, today(), { speech: !!window.speechSynthesis, kkVoice: hasKkVoice() }));
-    P.forEach((p, i) => { p.min = phaseMin(p.steps); p.steps.unshift({ card: "phase" }); if (i === 0) p.steps.unshift({ card: "overview" }); });
+    const gen = { seed: newSeed(), srs: srsSnap(), t0: today(), sp: !!window.speechSynthesis, kv: hasKkVoice() };
+    const P = lessonPhases(day, gen);
     if (fresh) lessonDrop(day);
     const sv = fresh ? null : lessonSaved(day);
-    S = { mode: "lesson", phase: "learn", day: day, words: lessonWords(day).map((w) => w.kk), phases: P, pi: 0, testMin: phaseMin(buildLessonTest(day)), intro: [], introPos: 0, list: P[0].steps, pos: 0, firstTotal: 0, firstCorrect: 0, score: 0, finished: false, locked: false };
+    S = { mode: "lesson", gen: gen, phase: "learn", day: day, words: lessonWords(day).map((w) => w.kk), phases: P, pi: 0, testMin: phaseMin(buildLessonTest(day)), intro: [], introPos: 0, list: P[0].steps, pos: 0, firstTotal: 0, firstCorrect: 0, score: 0, finished: false, locked: false };
     if (sv) S.resume = sv;
     location.hash = "#lesson";
     showView("lesson");
@@ -4926,7 +4995,7 @@ window.PLACE_KZ = {
     $("#sessBar").style.width = Math.min(100, Math.round(doneN / Math.max(total, 1) * 100)) + "%";
     $("#sessCount").textContent = Math.min(doneN, total) + "/" + total;
     // ДЗ сохраняется после каждого задания: после обновления страницы продолжится с того же места
-    if (S.mode === "hw" && !S.finished && S.introPos >= S.intro.length && S.pos < S.list.length) save(KRUN, { mode: "hw", day: S.day, lang: LANG, at: Date.now(), list: S.list, pos: S.pos, score: S.score, ft: S.firstTotal, fc: S.firstCorrect });
+    if (S.mode === "hw" && !S.finished && S.introPos >= S.intro.length && S.pos < S.list.length) save(KRUN, { mode: "hw", day: S.day, lang: LANG, seed: S.seed || null, at: Date.now(), list: S.list, pos: S.pos, score: S.score, ft: S.firstTotal, fc: S.firstCorrect });
     if (S.introPos < S.intro.length) return renderIntro(body);
     if (S.pos < S.list.length) return renderEx(body, S.list[S.pos]);
     renderFinish(body);
@@ -5297,7 +5366,9 @@ window.PLACE_KZ = {
     body.appendChild(el("p", "notice-small", T("Примерно ", "About ") + p.min + T(" мин", " min")));
   }
   function cardResume(body) {
-    const sv = S.resume, exact = sv.v === 2 && sv.lang === LANG && Array.isArray(sv.phases) && sv.phases.length > 0;
+    const sv = S.resume;
+    if (sv.v === 2 && sv.lang !== LANG && Array.isArray(sv.phases) && (sv.gen || sv.testSeed)) { try { relangLesson(Object.assign(sv, { day: S.day })); sv.lang = LANG; } catch (e) {} }
+    const exact = sv.v === 2 && sv.lang === LANG && Array.isArray(sv.phases) && sv.phases.length > 0;
     const n = S.phases.length, atTest = exact ? sv.phase === "test" : sv.pi >= n;
     body.appendChild(el("span", "blk", T("День ", "Day ") + S.day));
     body.appendChild(goldHead("h2", T("Продолжить урок?", "Continue the lesson?")));
@@ -5317,6 +5388,8 @@ window.PLACE_KZ = {
       S.firstTotal = sv.ft || 0;
       S.firstCorrect = sv.fc || 0;
       if (exact) {
+        if (sv.gen) S.gen = sv.gen;
+        if (sv.testSeed) S.testSeed = sv.testSeed;
         Object.assign(S, { phases: sv.phases, pi: sv.pi, pos: sv.pos, phase: sv.phase || "learn", fix: !!sv.fix, gate: !!sv.gate, locked: false, finished: false, noRetry: sv.phase === "test" });
         S.list = S.phase === "test" ? sv.list : S.phases[S.pi].steps;
         if (S.list[S.pos] && S.list[S.pos].attempted) S.pos++;
@@ -5481,7 +5554,8 @@ window.PLACE_KZ = {
   }
   function startTest() {
     Object.assign(S, { phase: "test", fix: false, gate: false, intro: [], introPos: 0, pos: 0, firstTotal: 0, firstCorrect: 0, finished: false, locked: false, noRetry: true });
-    S.list = buildLessonTest(S.day).map((e) => { e.blk = "test"; return e; });
+    S.testSeed = newSeed();
+    S.list = lessonTestList(S.day, S.testSeed);
     renderSession();
     window.scrollTo(0, 0);
   }
@@ -5601,7 +5675,7 @@ window.PLACE_KZ = {
     c.appendChild(r);
     box.appendChild(c);
   }
-  if (typeof window !== "undefined" && window.KZ_TEST) window.__kz = { S: () => S };
+  if (typeof window !== "undefined" && window.KZ_TEST) window.__kz = { S: () => S, startLesson, startHW, startPractice, switchLang, startTest, lessonPhases, speak };
 
   // ---------- Язык интерфейса ----------
   const UI_EN = {"brand1": "Kazakh", "brand2": "for beginners", "streak": "Streak", "m_home": "Home", "m_plan": "Study plan", "m_sched": "Schedule", "m_places": "Situations: directions, shop, airport", "m_talk": "Conversation: сіз and сен", "m_slang": "Youth slang", "m_practice": "AI practice", "m_res": "Resources", "m_about": "About", "kicker": "course · 30 days · from zero", "t1": "KAZAKH", "t2": "for beginners", "start": "<span class=\"blink\">►</span> Start learning", "q_plan": "Plan", "q_places": "Dictionary", "q_talk": "Cards", "q_slang": "Practice", "n_h": "WHY THIS SITE?", "n_lead": "Kazakh is the <mark>state language</mark> of Kazakhstan. You want to understand it and answer, but starting from zero is hard.", "n_small": "Unfamiliar letters, new sounds, cases. The site takes you step by step: <mark>one lesson a day</mark>, and words come back for review until they stick. The course was made by a student who is learning the language herself and <mark>didn’t want to pay for courses</mark>.", "s_h": "HOW A LESSON WORKS", "f1": "Words", "f2": "Grammar", "f3": "Practice", "f4": "Test", "bubble": "A lesson takes 75–90 minutes: six blocks and a control test. You can stop and continue from the same block.", "info1": "<b>What’s inside:</b> 30 lessons of 75–90 minutes with texts, dialogues, grammar, control tests and homework, a dictionary with flashcards, practice and tests, situations (directions, shop, airport, university, theatre, café), polite and friendly speech, slang.", "info2": "<b>Progress:</b> saved in this browser and does not sync between devices. You can back it up with a code in “Profile and data”. No paid sections.", "h_plan": "Study plan", "plan_note": "Tap a day to start. Each lesson takes 75–90 minutes and has six blocks: review, vocabulary, grammar, reading and listening, speaking, writing. You can stop: the lesson continues from the same block. A lesson counts after its control test: you need 80%. Then the homework opens.", "h_sched": "Schedule", "sch_days": "<b>Days of the week</b>", "sch_time": "<b>Time</b>", "sch_save": "Save", "sch_up": "Upcoming lessons", "sch_note": "The site doesn’t send reminders. Add the lessons to your phone’s calendar or alarm.", "h_places": "Situations", "places_p": "Ready-made phrases for talking to people: ask the way, buy something, check a detail, keep a conversation going. The phrases are polite, using “сіз”.", "h_talk": "Conversation", "talk_p": "With adults use “сіз” and the forms of address “аға”, “апа”, “ақсақал”. With friends “сен” is fine.", "seg_adult": "With adults", "seg_friend": "With friends", "h_slang": "Youth slang", "slang_p": "Examples from a Tengrinews article (28 February 2025). Informal speech: it isn’t used with adults or in formal settings.", "h_prac": "AI practice", "prac_p": "Works on claude.ai in Google Chrome. The rest of the site works without it.", "g_h": "Grammar check", "g_o1": "With adults (сіз)", "g_o2": "With friends (сен)", "g_btn": "Check", "g_out": "The correction and explanation will appear here.", "p_h": "Pronunciation check", "p_mic": "Speak", "p_stop": "Stop", "p_live": "Press “Speak” and allow the microphone.", "p_notice": "The score is approximate: recognition accuracy for Kazakh depends on the browser.", "h_res": "Resources", "r1": "Dictionary: meanings, synonyms and usage examples (in Kazakh).", "r2": "Spelling: how to write words correctly.", "r3": "Audio, video and texts for listening practice.", "r4": "Terms by field, for an advanced level.", "h_about": "About", "a1": "<b>Who made the site.</b> The site was made by a student who has no money for language courses but does have money for AI. Kazakh is not the author’s native language, so the texts may contain mistakes.", "a2": "<b>Not for commercial use.</b> The site is made only for entertainment and educational purposes. There are no ads, paid sections or sales here.", "a3": "A learning project for beginners. The site doesn’t replace a teacher and doesn’t issue certificates. The lesson and slang texts should be checked with native speakers. The AI check gives only a rough guide.", "a4": "Your data (progress, XP, streak, cards, schedule) is stored only in this browser. It does not sync between devices and is lost if you clear site data. Make a backup in “Profile and data”.", "set_h": "Settings", "set_name": "<b>Name</b>", "set_done": "<b>Days completed</b> (if you studied before)", "set_save": "Save", "set_rp": "Reset progress", "set_rs": "Reset schedule", "footer": "Kazakh for Beginners · 30 days<br>© 2026 Languages for Beginners. All rights reserved. Not for commercial use: for entertainment and educational purposes only.", "g_ph": "For example: Сіз қайдансыз?", "name_ph": "For example: Aidar", "a_menu": "Open menu", "a_exit": "Leave the lesson", "a_mascot": "Pixel teapot", "a_streak": "Days in a row", "a_quick": "Quick links", "a_nav": "Main menu", "a_seg": "Who you are talking to", "a_greg": "Phrase style", "a_ptarget": "Phrase to pronounce", "h_acct": "Profile and data", "prac_roles": "Role-play dialogues with AI (a friend, a seller, a taxi driver) will be added separately. For now you can check phrases and pronunciation."};
@@ -5639,7 +5713,15 @@ window.PLACE_KZ = {
     renderSlang();
     rebuildDict();
     renderMenu();
-    if (S) { if (S.mode === "practice") startPractice(S.sit); else if (S.mode === "lesson") startLesson(S.day); else if (S.again) S.again(); return; }
+    if (S) {
+      // Урок, ДЗ и ситуация продолжаются с того же места — переводятся только тексты заданий
+      try {
+        if (S.mode === "lesson" && S.phases && (S.gen || S.testSeed)) { relangLesson(S); S.locked = false; renderSession(); return; }
+        if (S.remake && Array.isArray(S.list)) { S.list = relist(S.list, S.remake()); S.locked = false; renderSession(); return; }
+      } catch (e) {}
+      if (S.mode === "practice") startPractice(S.sit); else if (S.mode === "lesson") startLesson(S.day); else if (S.again) S.again();
+      return;
+    }
     showView(location.hash.slice(1) || "home");
   }
   $$(".lang button").forEach((b) => b.addEventListener("click", () => switchLang(b.dataset.lang)));
@@ -5655,7 +5737,7 @@ window.PLACE_KZ = {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) gameTick(); });
 })();
 </script>
-<script src="../assets/platform.js?v=202612020127"></script>
+<script src="../assets/platform.js?v=202612021337"></script>
 <script>window.LDC && window.LDC.arrive();</script>
 <script>if (window.LDCCheck) LDCCheck.card(document.getElementById("kzCheck"));</script>
 </body>

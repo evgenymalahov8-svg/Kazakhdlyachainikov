@@ -13,10 +13,13 @@
     var sy = window.speechSynthesis;
     if (!sy || typeof SpeechSynthesisUtterance === "undefined" || sy.__ldc) return;
     sy.__ldc = true;
-    var nSpeak = sy.speak.bind(sy), nCancel = sy.cancel.bind(sy), lastCancel = 0, queue = [], timer = null, lastTap = 0;
+    var nSpeak = sy.speak.bind(sy), nCancel = sy.cancel.bind(sy), lastCancel = 0, queue = [], timer = null, lastTap = 0, unlockAt = 0;
     ["touchend", "click", "keydown"].forEach(function (t) { document.addEventListener(t, function () { lastTap = Date.now(); }, true); });
     function flush() { timer = null; var q = queue; queue = []; q.forEach(function (u) { try { nSpeak(u); } catch (e) {} }); }
-    sy.cancel = function () { var busy = false; try { busy = sy.speaking || sy.pending; } catch (e) {} if (busy) lastCancel = Date.now(); queue = []; if (timer) { clearTimeout(timer); timer = null; } try { nCancel(); } catch (e) {} };
+    sy.cancel = function () {
+      // сразу после «будильника» не сбрасываем: беззвучная фраза короткая, а cancel() в этот момент съедает следующую реплику на iPhone
+      if (Date.now() - unlockAt < 700) { queue = []; if (timer) { clearTimeout(timer); timer = null; } return; }
+      var busy = false; try { busy = sy.speaking || sy.pending; } catch (e) {} if (busy) lastCancel = Date.now(); queue = []; if (timer) { clearTimeout(timer); timer = null; } try { nCancel(); } catch (e) {} };
     sy.speak = function (u) {
       try { if (sy.paused) sy.resume(); } catch (e) {}
       // сразу после нажатия говорим без задержки: iOS разрешает речь только внутри касания
@@ -27,7 +30,7 @@
     var unlocked = false;
     function unlock() {
       if (unlocked) return; unlocked = true;
-      try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.rate = 2; nSpeak(u); } catch (e) {}
+      try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.rate = 2; nSpeak(u); unlockAt = Date.now(); } catch (e) {}
       try { sy.getVoices(); } catch (e) {}
       document.removeEventListener("touchend", unlock, true); document.removeEventListener("click", unlock, true);
     }
