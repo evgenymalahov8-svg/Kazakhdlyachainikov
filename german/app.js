@@ -258,7 +258,7 @@
 
   // ---------- меню: разделы-аккордеоны, как в казахском ----------
   var MENU = [
-    ["Главная", [["home", "Обзор и приветствие"], ["test", "Входной тест"], ["progress", "Мой прогресс"], ["materials", "Полезные материалы"]]],
+    ["Главная", [["home", "Обзор и приветствие"], ["test", "Тест на уровень языка"], ["progress", "Мой прогресс"], ["materials", "Полезные материалы"]]],
     ["Основной курс", [["map", "Карта уровней"], ["next", "Программа: от нуля до B1"], ["grammar", "Грамматика"], ["hw", "Домашние задания"], ["listen", "Аудирование"]]],
     ["Словарь", [["words", "Все слова"], ["cards", "Карточки для запоминания"], ["speech", "Разговорная речь и сленг"], ["formal", "Вежливый немецкий: du и Sie"], ["sounds", "Звуки и чтение"]]],
     ["Практика", [["practice", "Тренировка и ошибки"]]],
@@ -362,7 +362,7 @@
       c1.appendChild(el("p", null, L0.en + " — " + L0.ru));
       var r1 = el("div", "row"); r1.appendChild(aBtn("#level-" + nx, prog.done || prog.resume[nx] ? "► Продолжить" : "► Начать", "primary"));
       if (prog.done && !((prog.hw || {})[prog.done] >= 60)) r1.appendChild(aBtn("#hw", "ДЗ к уровню " + prog.done, "small"));
-      if (!prog.done) r1.appendChild(aBtn("#test", "Тест на уровень A0–C2", "small"));
+      if (!prog.done) r1.appendChild(aBtn("#test", "Тест на уровень языка", "small"));
       c1.appendChild(r1);
     } else { c1.appendChild(el("p", "dash-day", "Все уровни пройдены")); var r2 = el("div", "row"); r2.appendChild(aBtn("#next", "Что дальше", "primary")); c1.appendChild(r2); }
     g.appendChild(c1);
@@ -1397,7 +1397,7 @@
         if (EN.slang) G.push({ name: "Разговорная речь и сленг", items: EN.slang.map(function (x) { return { t: x[0], ru: x[1] }; }).concat(EN.slang.map(function (x) { return { t: x[2], ru: "" }; })) });
         if (EN.registerPairs) G.push({ name: "Вежливый немецкий", items: EN.registerPairs.map(function (x) { return { t: x[1], ru: x[2] }; }).concat((EN.formalPhrases || []).map(function (x) { return { t: x[0] || x, ru: x[1] || "" }; })) });
         if (EN.ielts && EN.ielts.speaking) G.push({ name: "Экзамен: вопросы устной части", items: EN.ielts.speaking.map(function (x) { return { t: x[0], ru: "вопрос" }; }).concat(EN.ielts.speaking.map(function (x) { return { t: x[1], ru: "пример ответа" }; })) });
-        if (window.PLACE_DE) G.push({ name: "Входной тест: аудирование", items: PLACE_DE.bank.filter(function (q) { return q[0] === "l"; }).map(function (q) { return { t: q[6], ru: q[4].split("|")[0] }; }) });
+        if (window.PLACE_DE) G.push({ name: "Тест на уровень языка: аудирование", items: PLACE_DE.bank.filter(function (q) { return q[0] === "l"; }).map(function (q) { return { t: q[6], ru: q[4].split("|")[0] }; }) });
         return G;
       }
     });
