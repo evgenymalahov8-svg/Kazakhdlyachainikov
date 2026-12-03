@@ -591,9 +591,23 @@ window.PLACE_KZ = {
   .btn.rec-on { background: #d62828 !important; color: #fff !important; animation: recpulse 1s steps(2) infinite; }
   @keyframes recpulse { 50% { opacity: .65; } }
   .studio-list { margin: 14px 0; }
+  /* Разбор ошибок и правило под рукой */
+  .err-review { margin: 18px 0 6px; text-align: left; border: 3px solid var(--ink, #111); background: var(--white, #fff); padding: 0; }
+  .err-review > summary { cursor: pointer; padding: 12px 14px; font-weight: 800; font-size: 16px; list-style: none; }
+  .err-review > summary::before { content: "▸ "; } .err-review[open] > summary::before { content: "▾ "; }
+  .err-review > .notice-small { margin: 0 14px 8px; }
+  .err-item { border-top: 2px dashed #c9c9c9; padding: 10px 14px; }
+  .err-item .q-label { margin: 0 0 4px; }
+  .err-item p { margin: 4px 0; font-size: 15px; line-height: 1.45; }
+  .err-q { font-weight: 700; }
+  .err-you { color: #b3261e; } .err-right { color: #1b7a32; }
+  .err-why { color: #444; font-size: 14px !important; }
+  .rule-peek { margin: 6px 0 10px; text-align: left; border: 2px solid var(--ink, #111); background: #fffbe6; }
+  .rule-peek > summary { cursor: pointer; padding: 8px 12px; font-weight: 700; font-size: 14px; list-style: none; }
+  .rule-peek-body { padding: 4px 12px 10px; border-top: 2px dashed #d8c97a; }
 </style>
-<link rel="stylesheet" href="../assets/common.css?v=202612021337">
-<script src="../assets/tools.js?v=202612021337"></script>
+<link rel="stylesheet" href="../assets/common.css?v=202612032349">
+<script src="../assets/tools.js?v=202612032349"></script>
 </head>
 <body>
 
@@ -3055,9 +3069,16 @@ window.PLACE_KZ = {
     const tk = [{ card: "dialog", lines: dl }];
     dl.forEach((s, i) => tk.push({ card: "speak", kk: s[0], tr: s[1], who: i % 2 ? "Б" : "А" }));
     const others = sentPool(day, day - 4).filter((x) => !dl.some((y) => y[0] === x[0]));
-    for (let i = 0; i < dl.length - 1; i++) {
-      const opt = shuffle([dl[i + 1][0]].concat(shuffle(others).filter((x) => x[0] !== dl[i][0]).slice(0, 3).map((x) => x[0])));
-      tk.push({ k: "choice", dir: "g", label: T("Что ответить? Выберите следующую реплику диалога", "What comes next? Choose the reply"), prompt: dl[i][0], sub: dl[i][1], opts: opt, ans: opt.indexOf(dl[i + 1][0]), w: null, sent: true });
+    // «Что ответить?»: варианты — только реплики из этого же диалога (а не случайные фразы из других уроков),
+    // поэтому выбор осмысленный: нужно понять, какая реплика отвечает на эту. Не больше трёх таких заданий.
+    void others;
+    let nReply = 0;
+    for (let i = 0; i < dl.length - 1 && nReply < 3; i++) {
+      const cand = dl.filter((x, j) => j !== i && j !== i + 1 && x[0] !== dl[i + 1][0]).map((x) => x[0]);
+      if (cand.length < 2) continue;
+      const opt = shuffle([dl[i + 1][0]].concat(shuffle(cand).slice(0, 2)));
+      tk.push({ k: "choice", dir: "g", label: T("Что ответят на эту реплику? Выберите ответ из этого же диалога", "How does the other person reply? Choose a line from the same dialogue"), prompt: dl[i][0], sub: dl[i][1], opts: opt, ans: opt.indexOf(dl[i + 1][0]), w: null, sent: true });
+      nReply++;
     }
     tk.push(mkSent2(dl[2], "ru", day));
     tk.push({ card: "recall", kk: dl[1][0], tr: dl[1][1], ctx: dl[0][0] });
@@ -3393,7 +3414,7 @@ window.PLACE_KZ = {
         bs.forEach((x) => (x.disabled = true));
         bs[ex.truth ? 0 : 1].classList.add("right");
         if (!ok) b.classList.add("wrong");
-        grade(ex, ok);
+        grade(ex, ok, idx === 0 ? T("правда", "true") : T("неправда", "false"), ex.truth ? T("правда", "true") : T("неправда", "false"));
         fbSet(ok, (ok ? T("Верно! ", "Correct! ") : T("Ошибка. ", "Wrong. ")) + ex.w.kk + " — " + ex.w.ru);
         setAct(T("Продолжить", "Continue"), true, nextEx);
       });
@@ -3456,6 +3477,7 @@ window.PLACE_KZ = {
   }
   function renderEx(body, ex) {
     if (ex.blk) body.appendChild(el("span", "blk", blkName(ex.blk)));
+    if (S && S.day && LESSONS[S.day - 1] && ((ex.blk === "p_gram" && S.mode === "lesson" && S.phase === "learn") || (ex.blk === "gram" && S.mode === "hw"))) ruleBox(body);
     if (ex.k === "tf") return renderTF(body, ex);
     if (ex.k === "write") return renderWrite(body, ex);
     if (ex.k === "kt") return renderKT(body, ex);
@@ -3486,7 +3508,7 @@ window.PLACE_KZ = {
           buttons.forEach((x) => (x.disabled = true));
           buttons[ex.ans].classList.add("right");
           if (!ok) b.classList.add("wrong");
-          grade(ex, ok);
+          grade(ex, ok, ex.opts[idx], ex.opts[ex.ans]);
           fbSet(ok, ok ? T("Верно!", "Correct!") : T("Правильно: ", "Correct answer: ") + ex.opts[ex.ans]);
           if (ex.explain) addBreak(body, [ex.explain]);
           setAct(T("Продолжить", "Continue"), true, nextEx);
@@ -3512,7 +3534,7 @@ window.PLACE_KZ = {
         S.locked = true;
         input.disabled = true;
         const ok = typeOkLocal(input.value, ex.ans) || (!!ex.w && ALL.some((x) => x.kk === ex.w.kk && typeOkLocal(input.value, x.ru)));
-        grade(ex, ok);
+        grade(ex, ok, input.value.trim(), ex.ans);
         fbSet(ok, ok ? T("Верно!", "Correct!") : T("Правильно: ", "Correct answer: ") + ex.ans);
         setAct(T("Продолжить", "Continue"), true, nextEx);
       };
@@ -3550,7 +3572,7 @@ window.PLACE_KZ = {
         S.locked = true;
         const got = ex.placed.map((c) => c.t).join(" ");
         const ok = got === ex.tokens.join(" ");
-        grade(ex, ok);
+        grade(ex, ok, got, ex.tokens.join(" "));
         body.querySelectorAll(".chip").forEach((b) => (b.disabled = true));
         fbSet(ok, ok ? T("Верно!", "Correct!") : T("Правильно: ", "Correct answer: ") + ex.tokens.join(" "));
         setAct(T("Продолжить", "Continue"), true, nextEx);
@@ -4874,7 +4896,7 @@ window.PLACE_KZ = {
   function lessonSave() {
     if (!S || S.mode !== "lesson" || !S.phases || S.passed || S.resume) return;
     const a = lessonAll(), b = {};
-    a[S.day] = { v: 2, day: S.day, lang: LANG, at: Date.now(), pi: S.pi, pos: S.pos, ft: S.firstTotal, fc: S.firstCorrect, phase: S.phase, fix: !!S.fix, gate: !!S.gate, phases: S.phases, list: S.phase === "test" ? S.list : null, gen: S.gen || null, testSeed: S.testSeed || null };
+    a[S.day] = { v: 2, day: S.day, lang: LANG, at: Date.now(), pi: S.pi, pos: S.pos, ft: S.firstTotal, fc: S.firstCorrect, phase: S.phase, fix: !!S.fix, gate: !!S.gate, phases: S.phases, list: S.phase === "test" ? S.list : null, gen: S.gen || null, testSeed: S.testSeed || null, errs: (S.errs || []).slice(-40) };
     Object.keys(a).sort((x, y) => (a[y].at || 0) - (a[x].at || 0)).slice(0, 3).forEach((k) => { b[k] = a[k]; });
     save(KLES, { v: 2, days: b });
   }
@@ -4940,7 +4962,7 @@ window.PLACE_KZ = {
   function lessonPhases(day, gen) {
     return seeded(gen.seed, () => {
       const P = adaptKZ(day, buildLesson(day, JSON.parse(JSON.stringify(gen.srs || {})), gen.t0, { speech: !!gen.sp, kkVoice: !!gen.kv }));
-      P.forEach((p, i) => { p.min = phaseMin(p.steps); p.steps.unshift({ card: "phase" }); if (i === 0) p.steps.unshift({ card: "overview" }); tagIx(p.steps); });
+      P.forEach((p, i) => { p.min = phaseMin(p.steps); p.steps.unshift({ card: "phase" }); if (i === 0) { p.steps.unshift({ card: "theory" }); p.steps.unshift({ card: "overview" }); } tagIx(p.steps); });
       return P;
     });
   }
@@ -4965,7 +4987,8 @@ window.PLACE_KZ = {
     location.hash = "#lesson";
     showView("lesson");
   }
-  function grade(ex, ok) {
+  function grade(ex, ok, given, right) {
+    if (!ok && given != null && S && !ex.retry) logErr(ex, given, right);
     if (!ex.attempted) {
       ex.attempted = true;
       ex.ok1 = ok;
@@ -5389,6 +5412,7 @@ window.PLACE_KZ = {
       S.firstCorrect = sv.fc || 0;
       if (exact) {
         if (sv.gen) S.gen = sv.gen;
+        if (Array.isArray(sv.errs)) S.errs = sv.errs;
         if (sv.testSeed) S.testSeed = sv.testSeed;
         Object.assign(S, { phases: sv.phases, pi: sv.pi, pos: sv.pos, phase: sv.phase || "learn", fix: !!sv.fix, gate: !!sv.gate, locked: false, finished: false, noRetry: sv.phase === "test" });
         S.list = S.phase === "test" ? sv.list : S.phases[S.pi].steps;
@@ -5471,6 +5495,7 @@ window.PLACE_KZ = {
     if (c === "pron") { body.appendChild(el("span", "blk", T("Произношение", "Pronunciation"))); renderPron(body, st); return setAct(T("Далее", "Next"), true, nextEx); }
     if (c === "word") { body.appendChild(el("span", "blk", phaseInfo(S.fix ? "fix" : "lex")[0])); return cardWord(body, st); }
     if (c === "gram") { body.appendChild(el("span", "blk", phaseInfo("gram")[0])); return cardGram(body); }
+    if (c === "theory") return cardTheory(body);
     if (c === "text") {
       body.appendChild(el("span", "blk", phaseInfo("read")[0]));
       body.appendChild(el("div", "q-label", T("Прочитайте текст. Слушайте каждое предложение и повторяйте вслух. Перевод открывайте, только если не поняли", "Read the text. Listen to each sentence and repeat it aloud. Open the translation only if you are stuck")));
@@ -5542,7 +5567,7 @@ window.PLACE_KZ = {
       input.disabled = true;
       const ok = kkOk(input.value, ex.ans);
       if (!ok && ex.part) ex.partVal = kkPart(input.value, ex.ans[0]);
-      grade(ex, ok);
+      grade(ex, ok, input.value.trim(), ex.show || ex.ans[0]);
       const shown = ex.show || ex.ans[0];
       fbSet(ok, ok ? T("Верно!", "Correct!") : (ex.partVal > 0 ? T("Частично: ", "Partly: ") + Math.round(ex.partVal * 100) + "%. " : "") + T("Правильно: ", "Correct answer: ") + shown);
       addBreak(body, ex.explain ? [ex.explain] : explainPhrase(ex.ans[0]));
@@ -5553,7 +5578,7 @@ window.PLACE_KZ = {
     setAct(T("Проверить", "Check"), false, check);
   }
   function startTest() {
-    Object.assign(S, { phase: "test", fix: false, gate: false, intro: [], introPos: 0, pos: 0, firstTotal: 0, firstCorrect: 0, finished: false, locked: false, noRetry: true });
+    Object.assign(S, { phase: "test", errs: [], fix: false, gate: false, intro: [], introPos: 0, pos: 0, firstTotal: 0, firstCorrect: 0, finished: false, locked: false, noRetry: true });
     S.testSeed = newSeed();
     S.list = lessonTestList(S.day, S.testSeed);
     renderSession();
@@ -5567,11 +5592,67 @@ window.PLACE_KZ = {
       else steps.push(Object.assign({}, e, { attempted: false, ok1: undefined, retry: false, bank: undefined, placed: undefined }));
     });
     steps.forEach((s) => { if (!s.card) s.blk = "p_fix"; });
-    Object.assign(S, { phase: "learn", fix: true, gate: false, phases: [{ id: "fix", steps: steps, min: phaseMin(steps) }], pi: 0, list: steps, pos: 0, firstTotal: 0, firstCorrect: 0, finished: false, locked: false, noRetry: false });
+    Object.assign(S, { phase: "learn", errs: [], fix: true, gate: false, phases: [{ id: "fix", steps: steps, min: phaseMin(steps) }], pi: 0, list: steps, pos: 0, firstTotal: 0, firstCorrect: 0, finished: false, locked: false, noRetry: false });
     renderSession();
     window.scrollTo(0, 0);
   }
-  function renderFinish(body) {
+  // ---------- Разбор ошибок: что ответили, как правильно и почему ----------
+  function logErr(ex, given, right) {
+    if (!S.errs) S.errs = [];
+    const prompt = ex.prompt || (ex.w ? ex.w.kk : "") || "";
+    let why = ex.explain || "";
+    if (!why && ex.w) why = ex.w.kk + " — " + ex.w.ru;
+    if (!why && right && /\s/.test(String(right))) { try { why = explainPhrase(String(right)).slice(0, 2).join(" "); } catch (e) {} }
+    S.errs.push({ l: (ex.label || "").replace(/ — (выберите|напишите|choose|type).*$/i, ""), p: prompt, s: ex.sub || "", g: String(given), r: String(right == null ? "" : right), w: why });
+  }
+  function addErrReview(body) {
+    const E = (S && S.errs) || [];
+    if (!E.length || body.querySelector(".err-review")) return;
+    const seen = {}, list = E.filter((e) => { const k = e.p + "|" + e.r; if (seen[k]) return false; seen[k] = 1; return true; });
+    const d = el("details", "err-review");
+    if (list.length <= 6) d.open = true;
+    d.appendChild(el("summary", null, T("Разбор ошибок", "Mistake review") + " · " + list.length));
+    d.appendChild(el("p", "notice-small", T("Где была ошибка, ваш ответ и как правильно. Эти задания уже ушли в повторение.", "Where the mistake was, your answer and the right one. These tasks are already in your review.")));
+    list.forEach((e) => {
+      const c = el("div", "err-item");
+      if (e.l) c.appendChild(el("div", "q-label", e.l));
+      if (e.p) c.appendChild(el("p", "kk err-q", e.p + (e.s ? " · " + e.s : "")));
+      const y = el("p", "err-you"); y.appendChild(el("b", null, T("Ваш ответ: ", "Your answer: "))); y.appendChild(document.createTextNode(e.g)); c.appendChild(y);
+      const r = el("p", "err-right"); r.appendChild(el("b", null, T("Правильно: ", "Correct: "))); r.appendChild(document.createTextNode(e.r)); c.appendChild(r);
+      if (e.w) c.appendChild(el("p", "err-why", e.w));
+      d.appendChild(c);
+    });
+    body.appendChild(d);
+  }
+  // ---------- Правило под рукой: в заданиях на грамматику ----------
+  function ruleBox(body) {
+    const d = el("details", "rule-peek");
+    d.appendChild(el("summary", null, "📖 " + T("Правило урока — открыть", "Lesson rule — open")));
+    const inner = el("div", "rule-peek-body");
+    d.addEventListener("toggle", () => { if (d.open && !inner.childNodes.length) { cardGram(inner); const last = inner.lastChild; if (last && last.className === "notice-small") last.remove(); } });
+    d.appendChild(inner);
+    body.appendChild(d);
+  }
+  // ---------- Теория в начале урока: что будет на практике ----------
+  function cardTheory(body) {
+    const L = LESSONS[S.day - 1];
+    body.appendChild(el("span", "blk", T("Теория перед практикой", "Theory before practice")));
+    body.appendChild(goldHead("h2", T("Что вы узнаете сегодня", "What you will learn today")));
+    body.appendChild(el("p", null, T("Прочитайте спокойно: дальше все задания будут на эти слова и это правило. Правило можно будет открыть в любом задании.", "Read it calmly: all the tasks below use these words and this rule. You can open the rule in any task.")));
+    const ws = (L.w || []).slice(0, 12);
+    if (ws.length) {
+      body.appendChild(el("div", "q-label", T("Новые слова", "New words")));
+      const t = el("table", "plain");
+      ws.forEach((w) => { const tr = el("tr"); tr.appendChild(el("td", "kkc", w[0])); tr.appendChild(el("td", null, w[1])); t.appendChild(tr); });
+      body.appendChild(t);
+    }
+    const inner = el("div");
+    cardGram(inner);
+    const last = inner.lastChild; if (last && last.className === "notice-small") last.remove();
+    while (inner.firstChild) body.appendChild(inner.firstChild);
+  }
+  function renderFinish(body) { renderFinish0(body); addErrReview(body); }
+  function renderFinish0(body) {
     const acc = S.firstTotal ? S.firstCorrect / S.firstTotal : 0;
     if (S.mode === "practice") return renderPracticeFinish(body, acc);
     if (S.mode !== "lesson") return renderRunFinish(body, acc);
@@ -5675,7 +5756,7 @@ window.PLACE_KZ = {
     c.appendChild(r);
     box.appendChild(c);
   }
-  if (typeof window !== "undefined" && window.KZ_TEST) window.__kz = { S: () => S, startLesson, startHW, startPractice, switchLang, startTest, lessonPhases, speak };
+  if (typeof window !== "undefined" && window.KZ_TEST) window.__kz = { S: () => S, startLesson, startHW, startPractice, switchLang, startTest, lessonPhases, speak, render: () => renderSession() };
 
   // ---------- Язык интерфейса ----------
   const UI_EN = {"brand1": "Kazakh", "brand2": "for beginners", "streak": "Streak", "m_home": "Home", "m_plan": "Study plan", "m_sched": "Schedule", "m_places": "Situations: directions, shop, airport", "m_talk": "Conversation: сіз and сен", "m_slang": "Youth slang", "m_practice": "AI practice", "m_res": "Resources", "m_about": "About", "kicker": "course · 30 days · from zero", "t1": "KAZAKH", "t2": "for beginners", "start": "<span class=\"blink\">►</span> Start learning", "q_plan": "Plan", "q_places": "Dictionary", "q_talk": "Cards", "q_slang": "Practice", "n_h": "WHY THIS SITE?", "n_lead": "Kazakh is the <mark>state language</mark> of Kazakhstan. You want to understand it and answer, but starting from zero is hard.", "n_small": "Unfamiliar letters, new sounds, cases. The site takes you step by step: <mark>one lesson a day</mark>, and words come back for review until they stick. The course was made by a student who is learning the language herself and <mark>didn’t want to pay for courses</mark>.", "s_h": "HOW A LESSON WORKS", "f1": "Words", "f2": "Grammar", "f3": "Practice", "f4": "Test", "bubble": "A lesson takes 75–90 minutes: six blocks and a control test. You can stop and continue from the same block.", "info1": "<b>What’s inside:</b> 30 lessons of 75–90 minutes with texts, dialogues, grammar, control tests and homework, a dictionary with flashcards, practice and tests, situations (directions, shop, airport, university, theatre, café), polite and friendly speech, slang.", "info2": "<b>Progress:</b> saved in this browser and does not sync between devices. You can back it up with a code in “Profile and data”. No paid sections.", "h_plan": "Study plan", "plan_note": "Tap a day to start. Each lesson takes 75–90 minutes and has six blocks: review, vocabulary, grammar, reading and listening, speaking, writing. You can stop: the lesson continues from the same block. A lesson counts after its control test: you need 80%. Then the homework opens.", "h_sched": "Schedule", "sch_days": "<b>Days of the week</b>", "sch_time": "<b>Time</b>", "sch_save": "Save", "sch_up": "Upcoming lessons", "sch_note": "The site doesn’t send reminders. Add the lessons to your phone’s calendar or alarm.", "h_places": "Situations", "places_p": "Ready-made phrases for talking to people: ask the way, buy something, check a detail, keep a conversation going. The phrases are polite, using “сіз”.", "h_talk": "Conversation", "talk_p": "With adults use “сіз” and the forms of address “аға”, “апа”, “ақсақал”. With friends “сен” is fine.", "seg_adult": "With adults", "seg_friend": "With friends", "h_slang": "Youth slang", "slang_p": "Examples from a Tengrinews article (28 February 2025). Informal speech: it isn’t used with adults or in formal settings.", "h_prac": "AI practice", "prac_p": "Works on claude.ai in Google Chrome. The rest of the site works without it.", "g_h": "Grammar check", "g_o1": "With adults (сіз)", "g_o2": "With friends (сен)", "g_btn": "Check", "g_out": "The correction and explanation will appear here.", "p_h": "Pronunciation check", "p_mic": "Speak", "p_stop": "Stop", "p_live": "Press “Speak” and allow the microphone.", "p_notice": "The score is approximate: recognition accuracy for Kazakh depends on the browser.", "h_res": "Resources", "r1": "Dictionary: meanings, synonyms and usage examples (in Kazakh).", "r2": "Spelling: how to write words correctly.", "r3": "Audio, video and texts for listening practice.", "r4": "Terms by field, for an advanced level.", "h_about": "About", "a1": "<b>Who made the site.</b> The site was made by a student who has no money for language courses but does have money for AI. Kazakh is not the author’s native language, so the texts may contain mistakes.", "a2": "<b>Not for commercial use.</b> The site is made only for entertainment and educational purposes. There are no ads, paid sections or sales here.", "a3": "A learning project for beginners. The site doesn’t replace a teacher and doesn’t issue certificates. The lesson and slang texts should be checked with native speakers. The AI check gives only a rough guide.", "a4": "Your data (progress, XP, streak, cards, schedule) is stored only in this browser. It does not sync between devices and is lost if you clear site data. Make a backup in “Profile and data”.", "set_h": "Settings", "set_name": "<b>Name</b>", "set_done": "<b>Days completed</b> (if you studied before)", "set_save": "Save", "set_rp": "Reset progress", "set_rs": "Reset schedule", "footer": "Kazakh for Beginners · 30 days<br>© 2026 Languages for Beginners. All rights reserved. Not for commercial use: for entertainment and educational purposes only.", "g_ph": "For example: Сіз қайдансыз?", "name_ph": "For example: Aidar", "a_menu": "Open menu", "a_exit": "Leave the lesson", "a_mascot": "Pixel teapot", "a_streak": "Days in a row", "a_quick": "Quick links", "a_nav": "Main menu", "a_seg": "Who you are talking to", "a_greg": "Phrase style", "a_ptarget": "Phrase to pronounce", "h_acct": "Profile and data", "prac_roles": "Role-play dialogues with AI (a friend, a seller, a taxi driver) will be added separately. For now you can check phrases and pronunciation."};
@@ -5737,7 +5818,7 @@ window.PLACE_KZ = {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) gameTick(); });
 })();
 </script>
-<script src="../assets/platform.js?v=202612021337"></script>
+<script src="../assets/platform.js?v=202612032349"></script>
 <script>window.LDC && window.LDC.arrive();</script>
 <script>if (window.LDCCheck) LDCCheck.card(document.getElementById("kzCheck"));</script>
 </body>

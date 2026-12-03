@@ -347,3 +347,19 @@ body.dia-us .unit.w3 { background: linear-gradient(#ffe3ec, #f59ab8); }
 body.dia-us .unit.w4 { background: linear-gradient(#e7f6d9, #9fd36b); }
 body.dia-us .unit.w5 { background: linear-gradient(#ffe6cf, #f6a35a); }
 html.dia-us { background: #2b1d12; }
+
+/* Правило под рукой, теория и разбор ошибок */
+.rule-peek { margin: 6px 0 12px; text-align: left; border: 2px solid var(--ink, #111); background: #fffbe6; color: #111; }
+.rule-peek > summary { cursor: pointer; padding: 8px 12px; font-weight: 700; font-size: 14px; list-style: none; }
+.rule-peek > summary::-webkit-details-marker { display: none; }
+.rule-peek-body { padding: 4px 12px 10px; border-top: 2px dashed #d8c97a; font-size: 15px; line-height: 1.5; }
+.rule-peek-body table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 14px; }
+.rule-peek-body td, .rule-peek-body th { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
+.theory-words { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+.theory-words td { border-bottom: 1px solid #ddd; padding: 6px 4px; }
+.err-item { border-top: 2px dashed #c9c9c9; padding: 10px 0; text-align: left; }
+.err-item p { margin: 4px 0; line-height: 1.45; }
+.err-q { font-weight: 700; }
+.err-you { color: #b3261e; }
+.err-right { color: #1b7a32; }
+.err-why { color: #444; font-size: 14px; }

@@ -446,9 +446,9 @@
   }
   function gramTask(t, L) {
     // [c, prompt, "a|b|c", idx, why] · [t, ru, "ans1|ans2", why] · [b, en, ru, why]
-    if (t[0] === "c") { var o = t[2].split("|"), right = o[t[3]], sh = shuffle(o); return { k: "choice", kicker: "Выберите вариант", q: t[1], opts: sh, a: sh.indexOf(right), why: t[4], gkey: L.id + ":" + t[1] }; }
-    if (t[0] === "t") return { k: "type", kicker: "Переведите на испанский", q: t[1], answers: t[2].split("|"), why: t[3], gkey: L.id + ":" + t[1] };
-    if (t[0] === "b") return { k: "build", kicker: "Соберите предложение", ru: t[2], en: t[1], why: t[3], gkey: L.id + ":" + t[1] };
+    if (t[0] === "c") { var o = t[2].split("|"), right = o[t[3]], sh = shuffle(o); return { k: "choice", kicker: "Выберите вариант", q: t[1], opts: sh, a: sh.indexOf(right), why: t[4], gkey: L.id + ":" + t[1], gid: L.id }; }
+    if (t[0] === "t") return { k: "type", kicker: "Переведите на испанский", q: t[1], answers: t[2].split("|"), why: t[3], gkey: L.id + ":" + t[1], gid: L.id };
+    if (t[0] === "b") return { k: "build", kicker: "Соберите предложение", ru: t[2], en: t[1], why: t[3], gkey: L.id + ":" + t[1], gid: L.id };
     return null;
   }
   function sentenceTasks(L) {
@@ -531,6 +531,14 @@
       else if (bl.id === "listen" && AD.weak.l) bl.steps.push({ k: "dialog", kicker: "Ещё раз на слух, без текста", title: L.d.t, lines: L.d.l, hideText: true });
     });
 
+    // Теория перед практикой: цель, новые слова и правило — первым экраном первого учебного блока
+    var tb = B.filter(function (bl) { return bl.id !== "review"; })[0];
+    if (tb) {
+      var th = "<p><b>Цель уровня:</b> " + esc(L.task || L.goal || (L.en + " — " + L.ru)) + "</p><p>Прочитайте спокойно: дальше все задания — на эти слова и это правило. В заданиях на грамматику правило можно открыть кнопкой «📖 Правило».</p>";
+      th += "<h3>Новые слова</h3><table class='theory-words'>" + ws.map(function (w) { return "<tr><td lang='es'><b>" + esc(w.en) + "</b></td><td>" + esc(ru1(w)) + "</td></tr>"; }).join("") + "</table>";
+      th += "<h3>Правило: " + L.g.t + "</h3>" + L.g.html;
+      tb.steps.unshift({ k: "info", kicker: "Теория перед практикой", title: "Что будет в уровне " + L.id, html: th });
+    }
     var startBlock = Math.min(prog.resume[id] || 0, B.length - 1);
     return { kind: "level", id: id, L: L, blocks: B, bi: startBlock, pos: 0, queue: B[startBlock].steps.slice(), first: {}, retried: {}, ok: 0, total: 0, bossOk: 0, bossTotal: 0, mistakes: [], hp: HP_MAX };
   }
@@ -573,14 +581,14 @@
   function renderStep(st, body, fb, act) {
     function setAct(label, enabled, fn) { act.textContent = label; act.disabled = !enabled; act.onclick = fn || null; }
     function next() { S.pos++; renderSession(); }
-    function result(ok, right, why, partial) {
+    function result(ok, right, why, partial, given) {
       S.scored = S.scored || {}; S.score = S.score || 0;
       var id = stepId(st);
       if (!(id in S.first)) {
         S.first[id] = ok;
         if (st.boss) { S.bossTotal++; if (ok) S.bossOk++; } else { S.total++; if (ok) S.ok++; }
         if (st.wkey) srsTouch(st.wkey, ok);
-        if (!ok) { var mk = st.wkey ? "w:" + st.wkey : st.gkey ? "g:" + st.gkey : null; if (mk) miss[mk] = (miss[mk] || 0) + 1; S.mistakes.push({ q: st.listen ? "На слух" : st.q || st.ru || "", right: right }); }
+        if (!ok) { var mk = st.wkey ? "w:" + st.wkey : st.gkey ? "g:" + st.gkey : null; if (mk) miss[mk] = (miss[mk] || 0) + 1; S.mistakes.push({ q: st.listen ? "На слух" : st.q || st.ru || "", right: right, given: given, why: why || "", kicker: st.kicker || "" }); }
         else if (st.wkey && miss["w:" + st.wkey]) miss["w:" + st.wkey] = Math.max(0, miss["w:" + st.wkey] - 1);
       }
       if (!(id in S.scored) && st.pts) { S.scored[id] = 1; S.score += partial != null ? partial : ok ? st.pts : 0; }
@@ -606,6 +614,13 @@
       act.focus();
     }
     if (st.kicker) body.appendChild(el("p", "q-label", st.kicker));
+    // Правило под рукой: в любом задании на грамматику (кроме босс-теста) можно открыть правило этого уровня
+    if (st.gid && !st.boss && LESSONS[st.gid - 1]) {
+      var GL = LESSONS[st.gid - 1], rp = el("details", "rule-peek"), rb = el("div", "rule-peek-body");
+      rp.appendChild(el("summary", null, "📖 Правило: " + GL.g.t));
+      rp.addEventListener("toggle", function () { if (rp.open && !rb.childNodes.length) rb.innerHTML = GL.g.html; });
+      rp.appendChild(rb); body.appendChild(rp);
+    }
 
     if (st.k === "info") {
       body.appendChild(el("h2", null, st.title || ""));
@@ -644,7 +659,7 @@
           btns.forEach(function (z) { z.disabled = true; });
           var ok = i === st.a; b.classList.add(ok ? "right" : "wrong"); if (!ok) btns[st.a].classList.add("right");
           if (ok && isEn(o) && o.length < 60) speak(o);
-          result(ok, st.opts[st.a], st.why);
+          result(ok, st.opts[st.a], st.why, null, o);
         });
         btns.push(b); grid.appendChild(b);
       });
@@ -663,7 +678,7 @@
         if (!inp.value.trim() || inp.disabled) return;
         inp.disabled = true;
         var rs = checkTyped(inp.value, st.answers);
-        result(rs.ok, st.answers[0], (rs.accent ? "Засчитано, но проверьте ударение (знак над буквой): " + st.answers[0] + ". " : rs.typo ? "Есть опечатка, но засчитано. " : "") + (st.why || ""));
+        result(rs.ok, st.answers[0], (rs.accent ? "Засчитано, но проверьте ударение (знак над буквой): " + st.answers[0] + ". " : rs.typo ? "Есть опечатка, но засчитано. " : "") + (st.why || ""), null, inp.value.trim());
         if (rs.ok) speak(st.answers[0]);
       };
       inp.addEventListener("input", function () { if (act.textContent === "Проверить") act.disabled = !inp.value.trim(); });
@@ -691,7 +706,7 @@
         var said = chosen.map(function (o) { return o.t; }).join(" "), ok = norm(said) === norm(st.en);
         ans.querySelectorAll("button").forEach(function (b) { b.disabled = true; }); bank.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         ans.style.animation = ok ? "pop .35s steps(3) 1" : "shake .35s steps(4) 1";
-        speak(st.en); result(ok, st.en, st.why);
+        speak(st.en); result(ok, st.en, st.why, null, said);
       });
     } else if (st.k === "match") {
       var pairs = st.pairs, sel = null, done = 0, errs = 0;
@@ -837,10 +852,20 @@
     c.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { S = null; }); });
     if (pass) confetti();
   }
+  // Разбор ошибок: где ошиблись, ваш ответ, как правильно и почему
   function mistakesCard(ms) {
-    var seen = {}, c = card("Разбор ошибок");
-    ms.filter(function (m) { var k = m.q + "|" + m.right; if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 8).forEach(function (m) {
-      var p = el("p"); p.appendChild(el("span", "muted", m.q)); p.appendChild(document.createTextNode(" → ")); var b = el("b", null, m.right || "—"); b.lang = "es"; p.appendChild(b); c.appendChild(p);
+    var seen = {}, list = ms.filter(function (m) { if (m.right == null || m.right === "") return false; var k = m.q + "|" + m.right; if (seen[k]) return false; seen[k] = 1; return true; });
+    var c = card("Разбор ошибок · " + list.length);
+    if (!list.length) { c.appendChild(el("p", null, "Ошибки были только в заданиях без одного верного ответа (письмо, речь, пары) — смотрите подсказки к ним в уроке.")); return c; }
+    c.appendChild(el("p", "notice-small", "Где была ошибка, что вы ответили и как правильно. Эти слова и правила уже стоят в повторении."));
+    list.forEach(function (m) {
+      var it = el("div", "err-item");
+      if (m.kicker) it.appendChild(el("div", "q-label", m.kicker));
+      if (m.q) it.appendChild(el("p", "err-q", m.q));
+      if (m.given != null && m.given !== "") { var y = el("p", "err-you"); y.appendChild(el("b", null, "Ваш ответ: ")); y.appendChild(document.createTextNode(m.given)); it.appendChild(y); }
+      var r = el("p", "err-right"); r.appendChild(el("b", null, "Правильно: ")); var rb = el("span", null, m.right); rb.lang = "es"; r.appendChild(rb); it.appendChild(r);
+      if (m.why) { var w = el("p", "err-why"); w.innerHTML = m.why; it.appendChild(w); }
+      c.appendChild(it);
     });
     return c;
   }
