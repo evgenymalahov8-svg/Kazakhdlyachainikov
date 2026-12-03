@@ -65,7 +65,7 @@
 
     function intro() {
       if (REG[KEY] && ((!data.goal && !data.goalSkip) || data.editGoal)) { if (data.editGoal) { delete data.editGoal; save(KEY, data); } goalPicker(KEY, box, function () { data = load(KEY) || data; intro(); }); return; }
-      top(); head("Тест на уровень: A0–C2", "Узнайте свой примерный уровень по шкале A0–C2 и с какого урока начать. Словарь, грамматика, чтение и аудирование — от простого к сложному. Если станет трудно, тест закончится сам: новичку хватит 5–10 минут, продвинутому — около 20.");
+      top(); head("Тест на уровень языка", "Узнайте свой примерный уровень по шкале A0–C2 и с какого урока начать. Словарь, грамматика, чтение и аудирование — от простого к сложному. Если станет трудно, тест закончится сам: новичку хватит 5–10 минут, продвинутому — около 20.");
       if (REG[KEY] && data.goal) { var gl = el("p", "notice-small pl-goal-line", "Ваша цель: <b>" + goalName(KEY, data.goal.id) + "</b> · " + data.goal.min + " мин в день. "); gl.appendChild(btn("Изменить", "small", function () { goalPicker(KEY, box, function () { data = load(KEY) || data; intro(); }); })); box.appendChild(gl); }
       var c = el("div", "card pl-card");
       c.appendChild(el("p", null, "<b>Как это устроено</b>"));

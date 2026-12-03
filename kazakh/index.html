@@ -679,8 +679,8 @@ window.PLACE_KZ = {
   .rule-peek > summary { cursor: pointer; padding: 8px 12px; font-weight: 700; font-size: 14px; list-style: none; }
   .rule-peek-body { padding: 4px 12px 10px; border-top: 2px dashed #d8c97a; }
 </style>
-<link rel="stylesheet" href="../assets/common.css?v=202612040005">
-<script src="../assets/tools.js?v=202612040005"></script>
+<link rel="stylesheet" href="../assets/common.css?v=202612040016">
+<script src="../assets/tools.js?v=202612040016"></script>
 </head>
 <body>
 
@@ -4023,7 +4023,7 @@ window.PLACE_KZ = {
       SITS.forEach((x) => G.push({ name: T("Ситуация: ", "Situation: ") + x.name, items: x.p.map((p) => ({ kk: p[0], ru: p[1] })).concat(x.d.map((l) => ({ kk: l[1], ru: l[2] }))) }));
       G.push({ name: T("Готовые фразы", "Phrases"), items: PHRASES.map((p) => ({ kk: p.kk, ru: p.ru })) });
       G.push({ name: T("Сленг", "Slang"), items: SLANG.map((x) => ({ kk: x.w, ru: x.mean })) });
-      if (window.PLACE_KZ) G.push({ name: T("Входной тест: аудирование", "Placement test: listening"), items: PLACE_KZ.bank.filter((q) => q[0] === "l").map((q) => ({ kk: q[6], ru: q[4].split("|")[0] })) });
+      if (window.PLACE_KZ) G.push({ name: T("Тест на уровень языка: аудирование", "Language level test: listening"), items: PLACE_KZ.bank.filter((q) => q[0] === "l").map((q) => ({ kk: q[6], ru: q[4].split("|")[0] })) });
       return G;
     }
   };
@@ -4172,7 +4172,7 @@ window.PLACE_KZ = {
 
   // ============ Меню из пяти разделов, страницы, серия и XP ============
   const MENU = [
-    ["Главная", "Home", [["home", "Обзор и приветствие", "Overview"], ["test", "Тест на уровень A0–C2", "Level test A0–C2"], ["continue", "Продолжить обучение", "Continue learning"], ["progress", "Мой прогресс", "My progress"], ["materials", "Полезные материалы", "Useful materials"], ["quick", "Быстрый доступ", "Quick access"]]],
+    ["Главная", "Home", [["home", "Обзор и приветствие", "Overview"], ["test", "Тест на уровень языка", "Language level test"], ["continue", "Продолжить обучение", "Continue learning"], ["progress", "Мой прогресс", "My progress"], ["materials", "Полезные материалы", "Useful materials"], ["quick", "Быстрый доступ", "Quick access"]]],
     ["Основной курс", "Main course", [["plan", "Казахский с нуля — 30 дней", "Kazakh from zero — 30 days"], ["next", "Продолжение — 31–180 дней", "Continuation — days 31–180"], ["continue", "Текущий урок", "Current lesson"], ["grammar", "Грамматика: окончания и времена", "Grammar: endings and tenses"], ["schedule", "Расписание обучения", "Study schedule"], ["hw", "Домашние задания", "Homework"], ["media", "Видео и аудирование", "Video and listening"], ["sites", "Полезные учебные сайты", "Useful learning sites"]]],
     ["Словарь", "Dictionary", [["words", "Все слова", "All words"], ["cats", "Тематические категории", "Topic categories"], ["cards", "Карточки для запоминания", "Flashcards"], ["review", "Повторение слов", "Word review"], ["fav", "Избранное", "Favourites"], ["speech", "Разговорная речь и сленг", "Colloquial speech and slang"], ["dicts", "Онлайн-словари и справочники", "Online dictionaries"]]],
     ["Практика", "Practice", [["drill", "Практика по урокам", "Practice by lesson"], ["extra", "Дополнительные упражнения", "Extra exercises"], ["tests", "Тесты", "Tests"], ["writing", "Письменные задания", "Writing tasks"], ["dialogs", "Диалоги и разговорная практика", "Dialogues and speaking"], ["listen", "Аудирование", "Listening"], ["mistakes", "Разбор ошибок", "Mistake review"]]],
@@ -4339,7 +4339,7 @@ window.PLACE_KZ = {
     const hiRow = el("div", "row");
     hiRow.appendChild(aBtn("#continue", prog.done >= TOTAL ? T("► Повторить", "► Review") : fresh ? T("► Начать", "► Start") : T("► Продолжить", "► Continue"), "primary"));
     hiRow.appendChild(aBtn("#cards", T("Карточки", "Cards")));
-    if (fresh) hiRow.appendChild(aBtn("#test", T("Тест на уровень A0–C2", "Level test A0–C2")));
+    if (fresh) hiRow.appendChild(aBtn("#test", T("Тест на уровень языка", "Language level test")));
     hiTxt.appendChild(hiRow); hi.appendChild(hiTxt); box.appendChild(hi);
     courseNote(box);
     if (prog.gaps && prog.gaps.length) {
@@ -5919,7 +5919,7 @@ window.PLACE_KZ = {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) gameTick(); });
 })();
 </script>
-<script src="../assets/platform.js?v=202612040005"></script>
+<script src="../assets/platform.js?v=202612040016"></script>
 <script>window.LDC && window.LDC.arrive();</script>
 <script>if (window.LDCCheck) LDCCheck.card(document.getElementById("kzCheck"));</script>
 </body>
