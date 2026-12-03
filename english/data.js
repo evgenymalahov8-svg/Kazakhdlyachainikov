@@ -2639,11 +2639,71 @@ EN.v2 = {
 /* ==== placement-en ==== */
 /* Входной тест: английский. [навык, этап, вариант, вопрос, "верный|…", тема, озвучка] */
 window.PLACE_EN = {
+  // Тест A0–C2: уровни сверх курса (этап 0 = первый уровень после курса)
+  cefr: {
+    stages: [
+    { name: "Уровень B1: самостоятельный", label: "B1", cefr: "B1" },
+    { name: "Уровень B2: свободное общение", label: "B2", cefr: "B2" },
+    { name: "Уровень C1: продвинутый", label: "C1", cefr: "C1" },
+    { name: "Уровень C2: почти как носитель", label: "C2", cefr: "C2" }
+    ],
+    bank: [
+    ["v", 0, 0, "Что значит <b lang='en'>reliable</b>?", "надёжный|доступный|разумный|отзывчивый", "прилагательные"],
+    ["v", 0, 0, "<span lang='en'>I can't ___ the noise any more.</span>", "stand|stay|hold on|keep", "глаголы"],
+    ["g", 0, 0, "<span lang='en'>If I ___ more time, I would travel.</span>", "had|have|would have|will have", "условные предложения"],
+    ["g", 0, 0, "<span lang='en'>I've lived here ___ 2019.</span>", "since|for|from|during", "present perfect"],
+    ["r", 0, 0, "<p lang='en'>The museum is free on Sundays, but you need to book a ticket online in advance.</p>Что нужно, чтобы попасть в музей в воскресенье?", "заранее забронировать билет онлайн|заплатить у входа|ничего, вход свободный без брони|прийти до обеда", "чтение"],
+    ["l", 0, 0, "", "Я бы лучше остался дома сегодня вечером.|Мне пришлось остаться дома вчера вечером.|Я должен остаться дома сегодня.|Я часто остаюсь дома по вечерам.", "would rather", "I'd rather stay at home tonight."],
+    ["v", 0, 1, "Что значит <b lang='en'>to look forward to</b>?", "ждать с нетерпением|присматривать за|искать|оглядываться назад", "фразовые глаголы"],
+    ["v", 0, 1, "<span lang='en'>Could you ___ me a favour?</span>", "do|make|give|take", "do / make"],
+    ["g", 0, 1, "<span lang='en'>The letter ___ yesterday.</span>", "was sent|sent|has sent|is sending", "пассив"],
+    ["g", 0, 1, "<span lang='en'>She asked me where I ___.</span>", "lived|did I live|do I live|am I living", "косвенная речь"],
+    ["r", 0, 1, "<p lang='en'>Although the flight was delayed by two hours, we still arrived in time for the wedding.</p>Что произошло?", "рейс задержали, но на свадьбу успели|рейс отменили|на свадьбу опоздали на два часа|свадьбу перенесли", "чтение"],
+    ["l", 0, 1, "", "Тебе следовало сказать мне раньше.|Ты должен сказать мне раньше.|Ты сказал мне слишком рано.|Можешь сказать мне позже.", "should have", "You should have told me earlier."],
+    ["v", 1, 0, "Что значит <b lang='en'>to come up with</b>?", "придумать, предложить|столкнуться с|догнать|смириться с", "фразовые глаголы"],
+    ["v", 1, 0, "<span lang='en'>The new policy had a significant ___ on prices.</span>", "impact|affect|effort|reason", "сочетаемость"],
+    ["g", 1, 0, "<span lang='en'>By the time we arrived, the film ___.</span>", "had already started|already started|has already started|was already starting", "past perfect"],
+    ["g", 1, 0, "<span lang='en'>I wish I ___ that. It was a mistake.</span>", "hadn't said|didn't say|haven't said|wouldn't say", "wish"],
+    ["r", 1, 0, "<p lang='en'>Critics praised the novel's style but argued that its ending felt rushed and unconvincing.</p>Что критики думают о романе?", "стиль хороший, а концовка слабая|роман целиком провальный|концовка — лучшая часть|стиль слишком медленный", "чтение"],
+    ["l", 1, 0, "", "Если бы я знал о пробках, выехал бы раньше.|Я знал о пробках и выехал раньше.|Я узнал о пробках, когда уже выехал.|Из-за пробок я выеду пораньше.", "инверсия", "Had I known about the traffic, I would have left earlier."],
+    ["v", 1, 1, "Что значит <b lang='en'>to take something for granted</b>?", "принимать как должное|брать в долг|воспринимать всерьёз|гарантировать", "идиомы"],
+    ["v", 1, 1, "<span lang='en'>Prices have risen ___ over the past year.</span>", "considerably|considerable|consider|considerate", "словообразование"],
+    ["g", 1, 1, "<span lang='en'>Not only ___ late, but he also forgot the tickets.</span>", "was he|he was|he is|did he be", "инверсия"],
+    ["g", 1, 1, "<span lang='en'>She is used to ___ early.</span>", "getting up|get up|got up|have got up", "be used to"],
+    ["r", 1, 1, "<p lang='en'>The company's profits rose last year, largely due to cost-cutting rather than increased sales.</p>Почему выросла прибыль?", "в основном из-за сокращения расходов|из-за роста продаж|из-за новых клиентов|причина неизвестна", "чтение"],
+    ["l", 1, 1, "", "Давно пора отнестись к этому серьёзно.|У нас много времени, чтобы подумать.|Мы уже давно относимся к этому серьёзно.|Сейчас не время для серьёзного.", "it's high time", "It's high time we started taking this seriously."],
+    ["v", 2, 0, "Что значит <b lang='en'>to undermine</b>?", "подрывать, ослаблять|подчёркивать|недооценивать|поддерживать", "академическая лексика"],
+    ["v", 2, 0, "<span lang='en'>Her argument was so ___ that nobody could object.</span>", "compelling|compulsory|complacent|competent", "паронимы"],
+    ["g", 2, 0, "<span lang='en'>___ the weather been better, we would have gone hiking.</span>", "Had|If|Should|Were", "инверсия в условии"],
+    ["g", 2, 0, "<span lang='en'>Little ___ that the decision would change everything.</span>", "did they know|they knew|they did know|knew they", "инверсия"],
+    ["r", 2, 0, "<p lang='en'>While the report acknowledges some progress, it stops short of claiming that the reforms have succeeded.</p>Какой вывод делает доклад?", "есть прогресс, но об успехе реформ говорить рано|реформы полностью удались|прогресса нет совсем|реформы нужно отменить", "чтение"],
+    ["l", 2, 0, "", "Честно говоря, я не до конца уверен.|Честно говоря, я полностью согласен.|Я совсем не честен.|Меня уже убедили.", "оттенки", "I'm not entirely convinced, to be honest."],
+    ["v", 2, 1, "Что значит <b lang='en'>ubiquitous</b>?", "вездесущий, повсеместный|уникальный|двусмысленный|бесполезный", "академическая лексика"],
+    ["v", 2, 1, "<span lang='en'>The project was ___ by a lack of funding.</span>", "hampered|hammered|harboured|hastened", "паронимы"],
+    ["g", 2, 1, "<span lang='en'>Rarely ___ such a talented player.</span>", "have I seen|I have seen|I saw|did I saw", "инверсия"],
+    ["g", 2, 1, "<span lang='en'>The suspect is believed ___ the country last week.</span>", "to have left|to leave|leaving|having left", "пассив с инфинитивом"],
+    ["r", 2, 1, "<p lang='en'>Far from being a waste of time, the delay allowed the team to iron out several flaws in the design.</p>Как автор оценивает задержку?", "она оказалась полезной|это была пустая трата времени|она погубила проект|автор не даёт оценки", "чтение"],
+    ["l", 2, 1, "", "Сказать легче, чем сделать.|Это уже сделано.|Это проще, чем кажется.|Сделай, а потом говори.", "идиомы", "That's easier said than done."],
+    ["v", 3, 0, "Что значит <b lang='en'>to equivocate</b>?", "увиливать, говорить двусмысленно|уравнивать|приравнивать к|колебаться в цене", "редкая лексика"],
+    ["v", 3, 0, "<span lang='en'>His apology sounded ___, as if he didn't mean a word of it.</span>", "perfunctory|profound|punctual|perpetual", "редкая лексика"],
+    ["g", 3, 0, "<span lang='en'>Were it not for her help, we ___ the deadline.</span>", "would have missed|had missed|will miss|have missed", "инверсия"],
+    ["g", 3, 0, "<span lang='en'>So ___ was the storm that the ferry was cancelled.</span>", "severe|severely|severity|a severe", "инверсия с so"],
+    ["r", 3, 0, "<p lang='en'>The author's tone is ostensibly neutral, yet the choice of anecdotes betrays a thinly veiled contempt for the reforms.</p>Каково истинное отношение автора к реформам?", "скрытое презрение|искреннее восхищение|полный нейтралитет|осторожная поддержка", "подтекст"],
+    ["l", 3, 0, "", "Он привык говорить прямо, без смягчений.|Он не любит много говорить.|Он часто подбирает слова неудачно.|Он говорит очень мягко.", "идиомы", "He's not one to mince his words."],
+    ["v", 3, 1, "Что значит <b lang='en'>a red herring</b>?", "ложный след, отвлекающий манёвр|важная улика|редкая удача|красная тряпка", "идиомы"],
+    ["v", 3, 1, "<span lang='en'>The minister's remarks were ___ with irony.</span>", "laced|laid|lagged|lapsed", "сочетаемость"],
+    ["g", 3, 1, "<span lang='en'>Should you ___ any problems, contact us immediately.</span>", "encounter|encountered|to encounter|encountering", "инверсия с should"],
+    ["g", 3, 1, "<span lang='en'>___ though it may seem, the plan actually worked.</span>", "Strange|Strangely|Stranger|Strangeness", "уступка"],
+    ["r", 3, 1, "<p lang='en'>To say the negotiations were tense would be something of an understatement.</p>Какими были переговоры?", "очень напряжёнными|слегка напряжёнными|спокойными|их вообще не было", "подтекст"],
+    ["l", 3, 1, "", "Я отнесусь к этому скептически.|Я добавлю немного соли.|Я приму это всерьёз.|Я возьму это себе на память.", "идиомы", "I'll take it with a pinch of salt."]
+    ]
+  },
+
   stages: [
-    { name: "Основы (уровни 1–10)", label: "A1 (начало)", from: 1, to: 10 },
-    { name: "Повседневная жизнь (11–20)", label: "A1", from: 11, to: 20 },
-    { name: "Прошлое и планы (21–30)", label: "A2", from: 21, to: 30 },
-    { name: "Подробнее о жизни (31–40)", label: "A2+", from: 31, to: 40 }
+    { name: "Основы (уровни 1–10)", label: "A1 (начало)", cefr: "A1", from: 1, to: 10 },
+    { name: "Повседневная жизнь (11–20)", label: "A1", cefr: "A1", from: 11, to: 20 },
+    { name: "Прошлое и планы (21–30)", label: "A2", cefr: "A2", from: 21, to: 30 },
+    { name: "Подробнее о жизни (31–40)", label: "A2+", cefr: "A2", from: 31, to: 40 }
   ],
   zeroLabel: "с нуля",
   bank: [
