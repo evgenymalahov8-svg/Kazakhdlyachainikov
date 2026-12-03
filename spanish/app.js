@@ -362,7 +362,7 @@
       c1.appendChild(el("p", null, L0.en + " — " + L0.ru));
       var r1 = el("div", "row"); r1.appendChild(aBtn("#level-" + nx, prog.done || prog.resume[nx] ? "► Продолжить" : "► Начать", "primary"));
       if (prog.done && !((prog.hw || {})[prog.done] >= 60)) r1.appendChild(aBtn("#hw", "ДЗ к уровню " + prog.done, "small"));
-      if (!prog.done) r1.appendChild(aBtn("#test", "Входной тест", "small"));
+      if (!prog.done) r1.appendChild(aBtn("#test", "Тест на уровень A0–C2", "small"));
       c1.appendChild(r1);
     } else { c1.appendChild(el("p", "dash-day", "Все уровни пройдены")); var r2 = el("div", "row"); r2.appendChild(aBtn("#next", "Что дальше", "primary")); c1.appendChild(r2); }
     g.appendChild(c1);
@@ -394,6 +394,13 @@
   function viewMap(v) {
     var nx = nextLevel();
     var head = el("div", "city-head"); pageHead(head, "Карта уровней", "Уровни 1–30 — основной курс до A1 в пяти мирах. Готовы уровни 1–" + TOTAL + ", остальные пишутся и откроются по очереди. Потом — продолжение до B1."); v.appendChild(head);
+    if (prog.gapLessons && prog.gapLessons.length) {
+      var gc = card("Темы для повторения после теста");
+      gc.appendChild(el("p", null, "Тест показал, что эти темы из пропущенных уровней стоит подтянуть. Задания по ним уже добавлены в «Тренировку → Работа над ошибками», а правило можно перечитать на уровне."));
+      var gl = el("div", "row"); prog.gapLessons.forEach(function (id) { var L = LESSONS[id - 1]; if (L) gl.appendChild(aBtn("#level-" + id, "Уровень " + id + ": " + L.g.t, "small")); }); gc.appendChild(gl);
+      var gr = el("div", "row"); gr.appendChild(btn("Всё повторил(а) — скрыть", "small", function () { prog.gapLessons = []; saveAll(); gc.remove(); })); gc.appendChild(gr);
+      head.appendChild(gc);
+    }
     GOAL_IDS = {}; if (window.LDCPlace && LDCPlace.goalLessons) LDCPlace.goalLessons("es_v1_place").forEach(function (t) { GOAL_IDS[t[0]] = 1; });
     EN.worlds.forEach(function (W, wi) {
       var ls = LESSONS.filter(function (L) { return L.world === wi + 1; }), soon = (W.plan || []).filter(function (x) { return !LESSONS[x[0] - 1]; });
@@ -1340,7 +1347,22 @@
   }
   function viewTest(v) {
     LDCPlace.mount(v, {
-      storeKey: "es_v1_place", unit: "уровни", bank: PLACE_ES.bank, stages: PLACE_ES.stages, zeroLabel: PLACE_ES.zeroLabel, total: TOTAL,
+      storeKey: "es_v1_place", unit: "уровни", bank: PLACE_ES.bank, stages: PLACE_ES.stages, cefr: PLACE_ES.cefr, zeroLabel: PLACE_ES.zeroLabel, total: TOTAL,
+      units: { one: "Уровень", gen: "уровня", genPl: "уровней", pl: "уровни", dat: "уровню" },
+      // Пропущенные темы: шпаргалка (правило уровня) + одно задание на правило
+      gapTopics: function (n) {
+        var out = [];
+        for (var i = 1; i < n && i <= LESSONS.length; i++) {
+          var L = LESSONS[i - 1], cs = L.g.tasks.filter(function (t) { return t[0] === "c"; }), t = cs.length ? cs[i % cs.length] : null, item = null;
+          if (t) { var o = t[2].split("|"), right = o[t[3]]; item = { q: "<span lang='es'>" + t[1] + "</span>", o: [right].concat(o.filter(function (x, j) { return j !== t[3]; })), why: t[4] || "" }; }
+          out.push({ id: i, title: L.g.t, rule: L.g.html, item: item });
+        }
+        return out;
+      },
+      onGaps: function (ids) {
+        ids.forEach(function (id) { var L = LESSONS[id - 1]; if (L) L.g.tasks.forEach(function (t) { var k = "g:" + id + ":" + t[1]; miss[k] = (miss[k] || 0) + 1; }); });
+        prog.gapLessons = ids.slice(); saveAll();
+      },
       speak: function (t) { speak(t); },
       done: function () { return prog.done; },
       goLesson: function (n) { location.hash = "#level-" + n; },

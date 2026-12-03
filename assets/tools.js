@@ -51,7 +51,13 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  function mount(box, cfg) {
+  function mount(box, cfg0) {
+    // Тест A0–C2: сначала этапы курса (по ним выбирается урок), потом этапы A2…C2 сверх курса (cfg.cefr)
+    var NC = cfg0.stages.length, cfg = {}; for (var kk in cfg0) cfg[kk] = cfg0[kk];
+    var X = cfg0.cefr || { stages: [], bank: [] };
+    cfg.courseStages = cfg0.stages;
+    cfg.stages = cfg0.stages.concat(X.stages);
+    cfg.bank = cfg0.bank.concat(X.bank.map(function (q) { var c = q.slice(); c[1] = q[1] + NC; return c; }));
     var KEY = cfg.storeKey, data = load(KEY) || { attempts: [] }, S = null;
     var last = data.attempts[data.attempts.length - 1];
     function top() { box.innerHTML = ""; box.scrollIntoView && window.scrollTo(0, 0); }
@@ -59,7 +65,7 @@
 
     function intro() {
       if (REG[KEY] && ((!data.goal && !data.goalSkip) || data.editGoal)) { if (data.editGoal) { delete data.editGoal; save(KEY, data); } goalPicker(KEY, box, function () { data = load(KEY) || data; intro(); }); return; }
-      top(); head("Входной тест", "Узнайте, с какого урока начать. 15–20 минут: словарь, грамматика, чтение и аудирование. Задания идут от простого к сложному — если станет трудно, тест закончится сам.");
+      top(); head("Тест на уровень: A0–C2", "Узнайте свой примерный уровень по шкале A0–C2 и с какого урока начать. Словарь, грамматика, чтение и аудирование — от простого к сложному. Если станет трудно, тест закончится сам: новичку хватит 5–10 минут, продвинутому — около 20.");
       if (REG[KEY] && data.goal) { var gl = el("p", "notice-small pl-goal-line", "Ваша цель: <b>" + goalName(KEY, data.goal.id) + "</b> · " + data.goal.min + " мин в день. "); gl.appendChild(btn("Изменить", "small", function () { goalPicker(KEY, box, function () { data = load(KEY) || data; intro(); }); })); box.appendChild(gl); }
       var c = el("div", "card pl-card");
       c.appendChild(el("p", null, "<b>Как это устроено</b>"));
@@ -79,17 +85,23 @@
     function loadStage() {
       var pool = cfg.bank.filter(function (q) { return q[1] === S.stage && q[2] === S.form; });
       if (!pool.length) pool = cfg.bank.filter(function (q) { return q[1] === S.stage; });
-      S.items = []; ORDER.forEach(function (s) { S.items = S.items.concat(shuffle(pool.filter(function (q) { return q[0] === s; }))); });
+      // навыки вперемешку (v, g, r, l, v, g…), чтобы и при раннем завершении этапа были все навыки
+      var by = ORDER.map(function (s) { return shuffle(pool.filter(function (q) { return q[0] === s; })); });
+      S.items = []; for (var i = 0; S.items.length < pool.length; i++) by.forEach(function (l) { if (l[i]) S.items.push(l[i]); });
       S.pos = 0;
     }
     function step() {
       if (S.pos >= S.items.length) return endStage();
+      // уверенно знает этап (6+ ответов, не больше одной ошибки) — не мучаем остальными заданиями этапа
+      var aSt = S.ans.filter(function (x) { return x.st === S.stage; }), okSt = aSt.filter(function (x) { return x.ok; }).length;
+      if (aSt.length >= 6 && okSt >= aSt.length - 1 && S.items.length > aSt.length) return endStage();
       top();
       var q = S.items[S.pos], st = cfg.stages[S.stage];
+      if (window.PL_TEST) window.__plq = q;
       var hd = el("div", "pl-top");
       hd.appendChild(btn("✕", "small pl-x", function () { if (confirm("Выйти из теста? Ответы этой попытки не сохранятся.")) intro(); }));
       var bar = el("div", "pl-bar"), fill = el("i"); fill.style.width = Math.round(S.pos / S.items.length * 100) + "%"; bar.appendChild(fill); hd.appendChild(bar);
-      hd.appendChild(el("span", "pl-count", "Этап " + (S.stage + 1) + " из " + cfg.stages.length));
+      hd.appendChild(el("span", "pl-count", "Этап " + (S.stage + 1) + " из " + cfg.stages.length + " · " + stCefr(S.stage)));
       box.appendChild(hd);
       var c = el("div", "card pl-card");
       c.appendChild(el("p", "pl-skill", SK[q[0]] + " · " + st.name));
@@ -112,7 +124,7 @@
       if (sc >= 0.6 && S.stage < cfg.stages.length - 1) {
         S.stage++; loadStage();
         top(); var c = el("div", "card pl-card pl-mid");
-        c.appendChild(el("h2", null, "Этап " + S.stage + " пройден"));
+        c.appendChild(el("h2", null, "Этап " + S.stage + " пройден: " + stCefr(S.stage - 1)));
         c.appendChild(el("p", null, "Дальше задания сложнее: «" + cfg.stages[S.stage].name + "». Можно остановиться и посмотреть результат."));
         var r = el("div", "row pl-row"); r.appendChild(btn("► Дальше", "primary", step)); r.appendChild(btn("Закончить и посмотреть результат", "", finish)); c.appendChild(r); box.appendChild(c);
         return;
@@ -131,31 +143,37 @@
         res.skills[s] = lv;
       });
       var seen = {}; S.ans.forEach(function (x) { if (!x.ok && !seen[x.t]) { seen[x.t] = 1; res.gaps.push(x.t); } if (x.dk) res.dk++; });
-      res.rec = res.passed >= stages.length ? stages[stages.length - 1].to + 1 : stages[res.passed].from;
+      var pc = Math.min(res.passed, NC);
+      res.rec = pc >= NC ? cfg.courseStages[NC - 1].to + 1 : cfg.courseStages[pc].from;
       res.rec = Math.min(res.rec, cfg.total);
+      res.cefr = lvName(res.passed); res.course = pc; res.nc = NC;
       data = load(KEY) || data; data.attempts = data.attempts || []; data.attempts.push(res); save(KEY, data); last = res;
       top(); head("Ваш результат", "Это ориентир, а не сертификат: тест не проверяет устную речь.");
       box.appendChild(resultCard(res, data.attempts[data.attempts.length - 2], true));
-      if (window.LDCPlace && LDCPlace.planCard) LDCPlace.planCard(box, KEY, cfg.stages, cfg.unit);
+      if (window.LDCPlace && LDCPlace.planCard) LDCPlace.planCard(box, KEY, cfg.courseStages, cfg.unit);
     }
-    function lvName(n) { return n === 0 ? cfg.zeroLabel : cfg.stages[n - 1].label; }
+    function lvName(n) { n = Math.min(n || 0, cfg.stages.length); return n === 0 ? (/A0/.test(cfg.zeroLabel) ? cfg.zeroLabel : "A0 (" + cfg.zeroLabel + ")") : cfg.stages[n - 1].label; }
+    function stCefr(i) { var st = cfg.stages[i]; return st ? (st.cefr || st.label) : ""; }
     function resultCard(res, prev, actions) {
       var c = el("div", "card pl-card");
       var t = el("table", "pl-table"); t.innerHTML = "<tr><th>Навык</th><th>Уровень</th>" + (prev ? "<th>Было</th>" : "") + "</tr>";
       ORDER.forEach(function (s) { t.innerHTML += "<tr><td>" + SK[s] + "</td><td><b>" + lvName(res.skills[s]) + "</b></td>" + (prev ? "<td>" + lvName(prev.skills[s]) + "</td>" : "") + "</tr>"; });
       c.appendChild(t);
       var vals = ORDER.map(function (s) { return res.skills[s]; }), mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
-      c.appendChild(el("p", null, "<b>Примерный уровень по тесту:</b> " + lvName(res.passed) + (mx !== mn ? " (навыки различаются)" : "") + "."));
+      var big = el("div", "pl-level"); big.innerHTML = "<span>Ваш уровень</span><b>" + lvName(res.passed) + "</b>"; c.insertBefore(big, c.firstChild);
+      c.appendChild(el("p", null, "<b>Примерный уровень по тесту:</b> " + lvName(res.passed) + (mx !== mn ? " (навыки различаются)" : "") + ". Это ориентир по шкале A0–C2: тест не проверяет устную речь и письмо."));
+      if (res.passed > NC) c.appendChild(el("p", "notice", "Ваш уровень выше того, что сейчас есть в курсе (до " + cfg.courseStages[NC - 1].label + "). Курс можно пройти быстро как повторение, а для роста берите материалы раздела «Видео и аудирование», книги и общение с носителями."));
       if (mx > 0) c.appendChild(el("p", null, "<b>Сильные стороны:</b> " + ORDER.filter(function (s) { return res.skills[s] === mx; }).map(function (s) { return SK[s].toLowerCase(); }).join(", ") + "."));
       if (mx !== mn || mx === 0) c.appendChild(el("p", null, "<b>Над чем поработать:</b> " + ORDER.filter(function (s) { return res.skills[s] === mn; }).map(function (s) { return SK[s].toLowerCase(); }).join(", ") + "."));
       if (res.gaps.length) c.appendChild(el("p", "notice-small", "Темы с ошибками: " + res.gaps.slice(0, 8).join(", ") + "."));
       if (res.dk) c.appendChild(el("p", "notice-small", "Ответов «Не знаю»: " + res.dk + ". Это честнее, чем угадывать, — так рекомендация точнее."));
       var rec = res.rec;
-      c.appendChild(el("p", "pl-rec", rec <= 1 ? "Рекомендуем начать с <b>урока 1</b>." : "Рекомендуем начать с <b>урока " + rec + "</b>" + (mn < res.passed ? ", а слабый навык подтянуть повторением ранних уроков" : "") + "."));
+      var UN = cfg.units || {}, UG1 = UN.gen || "урока";
+      c.appendChild(el("p", "pl-rec", rec <= 1 ? "Рекомендуем начать с <b>" + UG1 + " 1</b>." : "Рекомендуем начать с <b>" + UG1 + " " + rec + "</b>" + (mn < res.passed ? ", а слабый навык подтянуть повторением ранних уроков" : "") + "."));
       if (actions) {
         var r = el("div", "row pl-row");
-        if (rec > cfg.done() + 1) { r.appendChild(btn("► Проверить базу и начать с урока " + rec, "primary", function () { skipCheck(rec); })); r.appendChild(btn("Начать с урока 1", "", function () { cfg.goLesson(1); })); }
-        else r.appendChild(btn("► К уроку " + Math.max(cfg.done() + 1, 1), "primary", function () { cfg.goLesson(Math.max(cfg.done() + 1, 1)); }));
+        if (rec > cfg.done() + 1) { r.appendChild(btn("► Проверить пропущенное и начать с " + UG1 + " " + rec, "primary", function () { skipCheck(rec); })); r.appendChild(btn("Начать с " + UG1 + " 1", "", function () { cfg.goLesson(1); })); }
+        else r.appendChild(btn("► К " + (UN.dat || "уроку") + " " + Math.max(cfg.done() + 1, 1), "primary", function () { cfg.goLesson(Math.max(cfg.done() + 1, 1)); }));
         r.appendChild(btn("Пройти ещё раз позже", "", intro));
         c.appendChild(r);
       }
@@ -164,6 +182,67 @@
 
     // Короткая проверка ключевых навыков пропускаемых уроков
     function skipCheck(rec) {
+      if (cfg.gapTopics) return gapCheck(rec);
+      return skipCheckOld(rec);
+    }
+    // Пропуск уроков: шпаргалка по пропущенным темам → 1 задание на тему → незнакомое уходит в повторение
+    function gapCheck(rec) {
+      var allT = cfg.gapTopics(rec).filter(function (t) { return t && t.item; });
+      // для проверки — не больше 12 тем, равномерно по пропущенным урокам; шпаргалка — по всем
+      var topics = allT.length <= 12 ? allT : allT.filter(function (t, i) { return Math.floor(i * 12 / allT.length) !== Math.floor((i - 1) * 12 / allT.length); }), N = cfg.units || {}, U = N.one || "Урок", UG = N.gen || "урока", UGP = N.genPl || "уроков", UPL = N.pl || "уроки";
+      if (!topics.length) { cfg.skipTo(rec); cfg.goLesson(rec); return; }
+      top(); head("Что вы пропускаете", "Тест ставит вас на " + U.toLowerCase() + " " + rec + ". Ниже — шпаргалка по темам " + UGP + " 1–" + (rec - 1) + ". Пролистайте её, потом короткая проверка: одно задание на тему. Что не получится — попадёт в повторение, и мы покажем, что подтянуть.");
+      var c = el("div", "card pl-card");
+      allT.forEach(function (t) {
+        var d = el("details", "pl-gap"); d.appendChild(el("summary", null, U + " " + t.id + ": " + t.title));
+        var b = el("div", "pl-gap-body"); b.innerHTML = t.rule || ""; d.appendChild(b); c.appendChild(d);
+      });
+      var r = el("div", "row pl-row");
+      r.appendChild(btn("► Мини-проверка · " + topics.length + " " + (topics.length % 10 === 1 && topics.length % 100 !== 11 ? "задание" : topics.length % 10 >= 2 && topics.length % 10 <= 4 && (topics.length % 100 < 10 || topics.length % 100 >= 20) ? "задания" : "заданий"), "primary", function () { run(0, []); }));
+      r.appendChild(btn("Лучше начать с " + UG + " 1", "", function () { cfg.goLesson(1); }));
+      c.appendChild(r); box.appendChild(c);
+      function run(k, res) {
+        top();
+        if (k >= topics.length) return done(res);
+        if (window.PL_TEST) window.__gq = topics[k].item;
+        var t = topics[k], q = t.item, hd = el("div", "pl-top"), bar = el("div", "pl-bar"), f = el("i");
+        f.style.width = Math.round(k / topics.length * 100) + "%"; bar.appendChild(f); hd.appendChild(bar); hd.appendChild(el("span", "pl-count", (k + 1) + "/" + topics.length)); box.appendChild(hd);
+        var c2 = el("div", "card pl-card");
+        c2.appendChild(el("p", "pl-skill", U + " " + t.id + " · " + t.title));
+        c2.appendChild(el("div", "pl-q", q.q));
+        var g = el("div", "pl-opts");
+        shuffle(q.o).forEach(function (o) { g.appendChild(btn(o, "pl-opt", function () { res.push({ t: t, ok: o === q.o[0], given: o }); run(k + 1, res); })); });
+        c2.appendChild(g); c2.appendChild(btn("Не знаю", "small pl-dk", function () { res.push({ t: t, ok: false, given: "не знаю" }); run(k + 1, res); }));
+        box.appendChild(c2);
+      }
+      function done(res) {
+        var bad = res.filter(function (x) { return !x.ok; }), good = res.length - bad.length;
+        top(); head("Проверка пропущенных тем", null);
+        var c3 = el("div", "card pl-card");
+        c3.appendChild(el("p", null, "Верно: <b>" + good + " из " + res.length + "</b>."));
+        var many = bad.length > Math.max(2, res.length * 0.4);
+        if (!bad.length) c3.appendChild(el("p", null, "Все пропущенные темы вы знаете. " + UPL.charAt(0).toUpperCase() + UPL.slice(1) + " 1–" + (rec - 1) + " отмечены как пройденные — их можно открыть в любой момент."));
+        else {
+          c3.appendChild(el("p", null, many ? "Пробелов довольно много. Можно начать раньше — с первой незнакомой темы — или всё же с " + UG + " " + rec + ": тогда эти темы будут в повторении." : "Почти всё на месте. Темы ниже добавлены в повторение («Работа над ошибками»), а сами " + UPL + " можно открыть с карты."));
+          bad.forEach(function (x) {
+            var it = el("div", "err-item");
+            it.appendChild(el("div", "q-label", U + " " + x.t.id + ": " + x.t.title));
+            it.appendChild(el("p", "err-q", x.t.item.q));
+            it.appendChild(el("p", "err-you", "<b>Ваш ответ:</b> " + x.given));
+            it.appendChild(el("p", "err-right", "<b>Правильно:</b> " + x.t.item.o[0]));
+            if (x.t.item.why) it.appendChild(el("p", "err-why", x.t.item.why));
+            var d = el("details", "pl-gap"); d.appendChild(el("summary", null, "Шпаргалка по теме")); var b = el("div", "pl-gap-body"); b.innerHTML = x.t.rule || ""; d.appendChild(b); it.appendChild(d);
+            c3.appendChild(it);
+          });
+        }
+        var gaps = bad.map(function (x) { return x.t.id; }), first = gaps.length ? Math.min.apply(null, gaps) : rec;
+        var r3 = el("div", "row pl-row");
+        if (many && first < rec) r3.appendChild(btn("► Начать с " + UG + " " + first, "primary", function () { if (first > 1) cfg.skipTo(first); cfg.goLesson(first); }));
+        r3.appendChild(btn((many && first < rec ? "" : "► ") + "Начать " + U.toLowerCase() + " " + rec, many && first < rec ? "" : "primary", function () { cfg.skipTo(rec); if (cfg.onGaps) cfg.onGaps(gaps); cfg.goLesson(rec); }));
+        c3.appendChild(r3); box.appendChild(c3);
+      }
+    }
+    function skipCheckOld(rec) {
       var items = cfg.skipItems(rec), k = 0, ok = 0, miss = [];
       function show() {
         top();
@@ -209,7 +288,7 @@
   function planLines(r, stages, unit) {
     var out = [];
     ORDER.forEach(function (s) {
-      var lv = r.skills[s];
+      var lv = Math.min(r.skills[s], stages.length);
       if (lv > 0) out.push("<b>" + SK[s] + "</b>: " + unit + " 1–" + stages[lv - 1].to + " — короткая проверка вместо подробных объяснений.");
     });
     var mx = Math.max.apply(null, ORDER.map(function (s) { return r.skills[s]; }));
@@ -307,7 +386,7 @@
     var done = R.done ? R.done() : 0, total = R.total, start = Math.max(done + 1, r ? r.rec || 1 : 1);
     if (start > total) start = total;
     var head = el("p", "pl-goal-line");
-    head.innerHTML = (g ? "<b>Цель:</b> " + goalName(storeKey, g.id) + " · " + g.min + " мин в день" : "<b>Цель не выбрана.</b>") + (r ? " · <b>уровень по тесту:</b> " + (r.passed ? stages[r.passed - 1].label : "с нуля") : " · <b>тест не пройден</b>");
+    head.innerHTML = (g ? "<b>Цель:</b> " + goalName(storeKey, g.id) + " · " + g.min + " мин в день" : "<b>Цель не выбрана.</b>") + (r ? " · <b>уровень по тесту:</b> " + (r.cefr || (r.passed ? stages[Math.min(r.passed, stages.length) - 1].label : "с нуля")) : " · <b>тест не пройден</b>");
     c.appendChild(head);
     var ol = el("ol", "pl-steps");
     // Шаг 1 — старт
@@ -648,6 +727,7 @@
     ".studio-row.done .studio-txt b::after{content:' ✓';color:#1f8a3b}.studio-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}" +
     ".studio-txt b{font-size:18px}.studio-txt i,.studio-big i{font-style:normal;font-size:13px;opacity:.7}.studio-txt span{font-size:14px;opacity:.75}.studio-txt em{font-style:normal;font-size:12px;color:#1f8a3b;font-weight:700}" +
     ".studio-btns{display:flex;flex-wrap:wrap;gap:6px}.studio-grp summary{cursor:pointer;padding:4px 0;font-size:16px}.studio-list{margin:14px 0}" +
+    ".pl-level{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 14px;padding:14px;border:3px solid currentColor;text-align:center}.pl-level span{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}.pl-level b{font-size:30px;line-height:1.15}.pl-gap{border-top:1px dashed #bbb;padding:6px 0}.pl-gap>summary{cursor:pointer;font-weight:700}.pl-gap-body{padding:6px 0 4px;font-size:14px;line-height:1.5}.pl-gap-body table{border-collapse:collapse;margin:4px 0}.pl-gap-body td,.pl-gap-body th{border:1px solid #ccc;padding:3px 6px}.err-item{border-top:2px dashed #c9c9c9;padding:10px 0;text-align:left}.err-item p{margin:4px 0;line-height:1.45}.err-q{font-weight:700}.err-you{color:#b3261e}.err-right{color:#1b7a32}.err-why{color:#444;font-size:14px}" +
     ".btn.rec-on{background:#d62828!important;color:#fff!important;animation:recpulse 1s steps(2) infinite}@keyframes recpulse{50%{opacity:.65}}" +
     ".studio-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}" +
     ".studio-pane{background:#fff;color:#111;border:4px solid #111;box-shadow:8px 8px 0 #111;width:min(720px,100%);max-height:100%;overflow:auto;padding:18px}" +
