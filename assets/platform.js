@@ -19,8 +19,33 @@
     sy.cancel = function () {
       // сразу после «будильника» не сбрасываем: беззвучная фраза короткая, а cancel() в этот момент съедает следующую реплику на iPhone
       if (Date.now() - unlockAt < 700) { queue = []; if (timer) { clearTimeout(timer); timer = null; } return; }
+      cancels++;
       var busy = false; try { busy = sy.speaking || sy.pending; } catch (e) {} if (busy) lastCancel = Date.now(); queue = []; if (timer) { clearTimeout(timer); timer = null; } try { nCancel(); } catch (e) {} };
+    // 4) iPhone/iPad (особенно iOS 18 и 26): getVoices() отдаёт голоса, которые не скачаны или «игрушечные» (Eloquence: Grandma, Rocko…).
+    //    Выбранный вручную такой голос молчит. На iOS голос не задаём — система берёт скачанный голос для u.lang;
+    //    на остальных устройствах убираем только «игрушечные» голоса.
+    // 5) Если фраза так и не началась (iOS иногда молча её теряет), повторяем её один раз без выбора голоса.
+    var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+    var cancels = 0;
+    function prep(u) {
+      try { if (u.voice && (IOS || NOVELTY.test(u.voice.name || ""))) u.voice = null; } catch (e) {}
+      if (u.__ldcWatch || u.volume === 0) return;
+      u.__ldcWatch = true;
+      var started = false, c0 = cancels;
+      try { u.addEventListener("start", function () { started = true; }); } catch (e) {}
+      setTimeout(function () {
+        var busy = false; try { busy = sy.speaking || sy.pending; } catch (e) {}
+        if (started || busy || cancels !== c0 || document.hidden) return;
+        try {
+          var r = new SpeechSynthesisUtterance(u.text);
+          r.lang = u.lang; r.rate = u.rate; r.pitch = u.pitch; r.volume = u.volume; r.onend = u.onend; r.onerror = u.onerror; r.__ldcWatch = true;
+          nSpeak(r);
+        } catch (e) {}
+      }, 1600);
+    }
     sy.speak = function (u) {
+      prep(u);
       try { if (sy.paused) sy.resume(); } catch (e) {}
       // сразу после нажатия говорим без задержки: iOS разрешает речь только внутри касания
       if (Date.now() - lastTap < 1000) { if (timer) { clearTimeout(timer); flush(); } nSpeak(u); return; }

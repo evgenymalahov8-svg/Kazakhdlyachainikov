@@ -679,8 +679,8 @@ window.PLACE_KZ = {
   .rule-peek > summary { cursor: pointer; padding: 8px 12px; font-weight: 700; font-size: 14px; list-style: none; }
   .rule-peek-body { padding: 4px 12px 10px; border-top: 2px dashed #d8c97a; }
 </style>
-<link rel="stylesheet" href="../assets/common.css?v=202612040016">
-<script src="../assets/tools.js?v=202612040016"></script>
+<link rel="stylesheet" href="../assets/common.css?v=202612041330">
+<script src="../assets/tools.js?v=202612041330"></script>
 </head>
 <body>
 
@@ -3984,7 +3984,7 @@ window.PLACE_KZ = {
     if (b) flash(b, T("Нет звука", "No sound"));
     if (noSoundShown) return; noSoundShown = true;
     toast(IOS
-      ? T("Озвучка не запустилась. Проверьте: выключен ли беззвучный режим (переключатель или кнопка сбоку) и прибавлена ли громкость. Казахского голоса в iPhone нет — читает русский: Настройки → Универсальный доступ → Устный контент → Голоса → Русский, скачайте любой голос.", "Speech did not start. Check that silent mode is off (the side switch or button) and the volume is up. iPhone has no Kazakh voice, so a Russian one reads: Settings → Accessibility → Spoken Content → Voices → Russian, download any voice.")
+      ? T("Озвучка не запустилась. Проверьте: выключен ли беззвучный режим (переключатель или кнопка сбоку) и прибавлена ли громкость. Казахского голоса в iPhone нет — читает встроенный русский голос iOS. Там, где диктор уже записал слова, звучит запись.", "Speech did not start. Check that silent mode is off (the side switch or button) and the volume is up. iPhone has no Kazakh voice, so the built-in Russian iOS voice reads. Where a narrator has recorded the words, the recording plays.")
       : T("Озвучка не запустилась. Проверьте громкость и что в системе установлен русский или казахский голос.", "Speech did not start. Check the volume and that a Russian or Kazakh voice is installed."), 9000);
   }
   function ttsSpeak(text, b, retry) {
@@ -5919,7 +5919,7 @@ window.PLACE_KZ = {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) gameTick(); });
 })();
 </script>
-<script src="../assets/platform.js?v=202612040016"></script>
+<script src="../assets/platform.js?v=202612041330"></script>
 <script>window.LDC && window.LDC.arrive();</script>
 <script>if (window.LDCCheck) LDCCheck.card(document.getElementById("kzCheck"));</script>
 </body>
